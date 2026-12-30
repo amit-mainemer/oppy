@@ -1,0 +1,34 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    strategy:
+      matrix:
+        variant: [lite, full]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cmake
+        if: matrix.variant == 'full'
+        run: brew install cmake
+      - name: Build
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
+        run: scripts/build-app.sh ${{ matrix.variant }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WallE-${{ matrix.variant }}
+          path: dist/WallE-${{ matrix.variant }}.zip
+      - name: Attach to release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/WallE-${{ matrix.variant }}.zip
