@@ -17,6 +17,7 @@ Oppy is a native macOS menu-bar app: a floating pixel robot that listens (STT), 
 - `make test` — unit tests; set `SNAPSHOT_DIR` to also write PNGs of the windows
 - `make app` — build `dist/Oppy.app` (lite)
 - `make full` — bundle whisper.cpp + model (needs `cmake`)
+- `make dmg` — `make full`, packed as `dist/Oppy.dmg`
 - `make run` — build and open
 - `make site` — serve the website (`docs/`, plain HTML/CSS/JS, no build step) at localhost:8123
 

@@ -2,10 +2,13 @@ import Foundation
 
 enum K {
     static let appName = "Oppy"
-    /// The app's first name. It stays in these two ids so permissions and saved keys keep working.
+    static let bundleID = "io.github.amit-mainemer.oppy"
+    /// The app's first name and id. Local builds still use them, so permissions and saved keys keep working.
     static let oldName = "WallE"
-    static let bundleID = "io.github.walle.WallE"
-    static let keychainService = "WallE"
+    static let oldBundleID = "io.github.walle.WallE"
+    /// False in tests and other tools that only load this code.
+    static let isApp = [bundleID, oldBundleID].contains(Bundle.main.bundleIdentifier)
+    static let keychainService = Bundle.main.bundleIdentifier == oldBundleID ? oldName : appName
 
     enum Defaults {
         static let sttURL = "http://localhost:8000/v1/audio/transcriptions"

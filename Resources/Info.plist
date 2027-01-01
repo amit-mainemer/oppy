@@ -4,7 +4,7 @@
 <dict>
     <key>CFBundleName</key><string>Oppy</string>
     <key>CFBundleDisplayName</key><string>Oppy</string>
-    <key>CFBundleIdentifier</key><string>io.github.walle.WallE</string>
+    <key>CFBundleIdentifier</key><string>__BUNDLE_ID__</string>
     <key>CFBundleExecutable</key><string>Oppy</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>

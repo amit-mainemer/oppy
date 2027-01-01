@@ -22,7 +22,7 @@ enum Permissions {
     /// macOS caches the Screen Recording answer per process, so a fresh copy of Oppy asks for the current one.
     @discardableResult
     static func refreshScreen() async -> Bool {
-        if !screen, let exe = Bundle.main.executablePath, Bundle.main.bundleIdentifier == K.bundleID {
+        if !screen, let exe = Bundle.main.executablePath, K.isApp {
             screenGranted = await Shell.run(exe, [K.checkScreenFlag], timeout: 5).code == 0
         }
         return screen
@@ -91,7 +91,7 @@ enum Permissions {
     /// An older build's entry shows as "on" but doesn't apply, so Grant clears it once before asking.
     /// Never clear on our own: that could delete an entry the user is switching on right now.
     @MainActor static func promptAccessibility(clearOld: Bool) async {
-        guard !accessibility, Bundle.main.bundleIdentifier == K.bundleID else { return }
+        guard !accessibility, K.isApp else { return }
         if clearOld, !clearedAccessibility {
             clearedAccessibility = true
             await reset("Accessibility")

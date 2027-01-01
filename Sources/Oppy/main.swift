@@ -15,7 +15,7 @@ MainActor.assumeIsolated {
     if args.contains(K.checkScreenFlag) { exit(CGPreflightScreenCaptureAccess() ? 0 : 1) }
 
     // Before anything reads settings or memory.
-    if Bundle.main.bundleIdentifier == K.bundleID { OldData.move() }
+    if K.isApp { OldData.move() }
 
     let app = NSApplication.shared
     let delegate = AppDelegate()

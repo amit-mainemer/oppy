@@ -18,17 +18,42 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install cmake
         if: matrix.variant == 'full'
-        run: brew install cmake
+        run: command -v cmake || brew install cmake
       - name: Build
-        env:
-          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0-dev' }}
-        run: scripts/build-app.sh ${{ matrix.variant }}
+        run: |
+          VERSION="0.0.0"
+          [[ "$GITHUB_REF_TYPE" == tag ]] && VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="$VERSION" BUNDLE_ID=io.github.amit-mainemer.oppy scripts/build-app.sh ${{ matrix.variant }}
+      - name: Pack the disk image
+        if: matrix.variant == 'full'
+        run: scripts/build-dmg.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Oppy-${{ matrix.variant }}
-          path: dist/Oppy-${{ matrix.variant }}.zip
-      - name: Attach to release
-        if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+          path: |
+            dist/Oppy-${{ matrix.variant }}.zip
+            dist/Oppy.dmg
+
+  # One job publishes, so a release never appears with half its files.
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
         with:
-          files: dist/Oppy-${{ matrix.variant }}.zip
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+      - name: Point Homebrew at the new version
+        run: |
+          SHA="$(sha256sum out/Oppy.dmg | cut -d' ' -f1)"
+          sed -i -e "s/^  version .*/  version \"${GITHUB_REF_NAME#v}\"/" -e "s/^  sha256 .*/  sha256 \"$SHA\"/" Casks/oppy.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: update cask to $GITHUB_REF_NAME" && git push

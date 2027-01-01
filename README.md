@@ -13,16 +13,22 @@ A tiny open-source AI agent that lives at the top center of your screen. Talk to
 - **Remembers.** Today's conversation and your lasting preferences survive restarts.
 - **Quiet.** It never talks back: short replies in a speech bubble, plus small robot chirps you can turn off.
 
-## Download
+## Install
 
-Grab a zip from [Releases](../../releases):
+For Apple silicon Macs with macOS 13 or later.
 
-| Build | What's inside |
-|---|---|
-| `Oppy-full.zip` | App + bundled whisper.cpp + `base.en` model. Works offline for speech. |
-| `Oppy-lite.zip` | App only. Use an STT endpoint, or `brew install whisper-cpp`. |
+**Disk image:** download [Oppy.dmg](https://github.com/amit-mainemer/oppy/releases/latest/download/Oppy.dmg), open it and drag Oppy to Applications.
 
-Unzip, move to `/Applications`, then right-click → **Open** the first time (ad-hoc signed).
+**Homebrew:**
+
+```bash
+brew tap amit-mainemer/oppy https://github.com/amit-mainemer/oppy
+brew install --cask oppy
+```
+
+Oppy isn't notarized by Apple, so macOS blocks him the first time. Open him once, then go to System Settings → Privacy & Security and click **Open Anyway**. After an update, macOS may ask for his permissions again.
+
+Both include whisper.cpp and the English `base.en` model, so speech works offline. For Hebrew and other languages, download a multilingual model in Settings → Speech. `Oppy-lite.zip` on the [Releases](../../releases) page leaves them out.
 
 ## Use
 
@@ -100,7 +106,7 @@ Options: `VERSION=1.0.0`, `WHISPER_MODEL=ggml-small.en-q5_1.bin`, `WHISPER_REF=v
 
 ## Release
 
-Push a tag `v*`; GitHub Actions builds both zips and attaches them to the release.
+Push a tag like `v0.2.0`. GitHub Actions builds the disk image and zips, publishes the release, and updates the Homebrew cask in `Casks/`.
 
 ## Contributing
 

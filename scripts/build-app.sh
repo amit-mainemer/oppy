@@ -7,6 +7,8 @@ VERSION="${VERSION:-0.1.0}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
 APP="$DIST/Oppy.app"
+# Local builds keep the first id, so permissions already granted on a developer's Mac survive.
+BUNDLE_ID="${BUNDLE_ID:-io.github.walle.WallE}"
 ARCH_FLAGS="${ARCH_FLAGS:---arch arm64}"
 
 cd "$ROOT"
@@ -16,7 +18,7 @@ BIN="$(swift build -c release $ARCH_FLAGS --show-bin-path)/Oppy"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/Oppy"
-sed "s/__VERSION__/$VERSION/g" Resources/Info.plist > "$APP/Contents/Info.plist"
+sed -e "s/__VERSION__/$VERSION/g" -e "s/__BUNDLE_ID__/$BUNDLE_ID/" Resources/Info.plist > "$APP/Contents/Info.plist"
 
 ICONSET="$DIST/AppIcon.iconset"
 rm -rf "$ICONSET" && mkdir -p "$ICONSET"

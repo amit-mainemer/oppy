@@ -1,4 +1,4 @@
-.PHONY: build test app full run site clean
+.PHONY: build test app full dmg run site clean
 
 build:
 	swift build
@@ -11,6 +11,10 @@ app:
 
 full:
 	scripts/build-app.sh full
+
+# The disk image people download. Releases are built by .github/workflows/release.yml.
+dmg: full
+	scripts/build-dmg.sh
 
 # Signs with your own certificate when you have one, so macOS permissions survive rebuilds.
 # `app` and `full` stay ad-hoc: a personal certificate would put your name in shared zips.
