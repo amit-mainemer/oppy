@@ -12,6 +12,8 @@ MainActor.assumeIsolated {
         exit(0)
     }
 
+    if args.contains(K.checkScreenFlag) { exit(CGPreflightScreenCaptureAccess() ? 0 : 1) }
+
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate

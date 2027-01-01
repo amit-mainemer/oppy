@@ -6,29 +6,40 @@ struct BubbleView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let heard = controller.heard {
-                Text("“\(heard)”")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.55))
-                    .lineLimit(2)
-            }
             if controller.typing {
                 input
             } else if let action = controller.confirmText {
                 confirm(action)
             } else if let text = controller.bubble {
-                Text(text)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.white)
-                    .textSelection(.enabled)
+                HStack(alignment: .center, spacing: 10) {
+                    Text(text)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.white)
+                        .textSelection(.enabled)
+                    if controller.mood.wantsEscape { stopButton }
+                }
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .background(RoundedRectangle(cornerRadius: 10).fill(Color(white: 0.07).opacity(0.92)))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.12)))
-        .frame(maxWidth: K.Panel.bubbleMaxWidth, alignment: .leading)
+        .frame(maxWidth: K.Panel.bubbleMaxWidth)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var stopButton: some View {
+        Button { controller.cancel() } label: {
+            RoundedRectangle(cornerRadius: 1.5)
+                .fill(.white.opacity(0.85))
+                .frame(width: 7, height: 7)
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(.white.opacity(0.14)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help("Stop (esc)")
+        .accessibilityLabel("Stop")
     }
 
     private var input: some View {

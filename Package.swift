@@ -9,6 +9,7 @@ let package = Package(
             name: "WallE",
             path: "Sources/WallE",
             linkerSettings: [.linkedFramework("Carbon")]
-        )
+        ),
+        .testTarget(name: "WallETests", dependencies: ["WallE"], path: "Tests/WallETests"),
     ]
 )

@@ -14,8 +14,8 @@ enum Screen {
     private(set) static var lastSize = CGSize(width: 1, height: 1)
 
     static func capture() async throws -> Shot {
-        guard Permissions.screen else {
-            Permissions.requestScreen()
+        guard await Permissions.refreshScreen() else {
+            await Permissions.requestScreenOnce()
             throw WallEError("Screen Recording permission needed.")
         }
         let path = NSTemporaryDirectory() + "walle-shot.png"

@@ -9,6 +9,7 @@ struct OverlayActions {
 struct OverlayView: View {
     @ObservedObject var controller: AppController
     @ObservedObject var settings: AppSettings
+    @ObservedObject private var usage = UsageMeter.shared
     weak var panel: OverlayPanel?
     let actions: OverlayActions
 
@@ -16,11 +17,11 @@ struct OverlayView: View {
     @State private var dragged = false
 
     private var showBubble: Bool {
-        controller.typing || controller.confirmText != nil || controller.bubble != nil || controller.heard != nil
+        controller.typing || controller.confirmText != nil || controller.bubble != nil
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 4) {
+        VStack(spacing: 4) {
             RobotView(controller: controller, scale: settings.robotScale)
                 .contentShape(Rectangle())
                 .gesture(drag)
@@ -28,14 +29,13 @@ struct OverlayView: View {
                 .help("Click to talk · drag to move · right-click for menu")
             if showBubble {
                 BubbleView(controller: controller)
-                    .padding(.top, 14)
-                    .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .leading)))
+                    .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .top)))
             }
             Spacer(minLength: 0)
         }
         .animation(.easeOut(duration: 0.18), value: showBubble)
         .padding(6)
-        .frame(width: K.Panel.width, height: K.Panel.height, alignment: .topLeading)
+        .frame(width: K.Panel.width, height: K.Panel.height, alignment: .top)
     }
 
     private var drag: some Gesture {
@@ -52,7 +52,7 @@ struct OverlayView: View {
                 }
             }
             .onEnded { _ in
-                if dragged { panel?.saveOrigin() } else { controller.primaryAction() }
+                if !dragged { controller.primaryAction() }
                 dragStart = nil
                 dragged = false
             }
@@ -60,10 +60,17 @@ struct OverlayView: View {
 
     @ViewBuilder private var menu: some View {
         Button("Talk (\(settings.hotkey.label))") { controller.primaryAction() }
+        if controller.mood.wantsEscape { Button("Stop") { controller.cancel() } }
         Button("Type a command (\(settings.hotkey.typeLabel))") { controller.startTyping() }
+        Toggle("Listen for “Wall-E”", isOn: $settings.wakeEnabled)
         Divider()
         Button("Settings…", action: actions.openSettings)
-        Button("Reset position") { panel?.resetOrigin() }
+        Text(usage.label)
+        Button("Show today's transcript") {
+            let store = MemoryStore.shared
+            Task { await store.transcript.open(earlier: store.today.isEmpty ? "" : MemoryStore.describe(store.today)) }
+        }
+        Button("Reset position") { panel?.moveToTopCenter() }
         Button("Hide WallE", action: actions.hide)
         Divider()
         Button("Quit WallE", action: actions.quit)

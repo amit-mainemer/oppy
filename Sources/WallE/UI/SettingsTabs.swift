@@ -11,8 +11,14 @@ struct SpeechTab: View {
                 ForEach(STTEngine.allCases) { Text($0.label).tag($0) }
             }
             .onChange(of: settings.sttEngine) { _ in WhisperServer.shared.stop() }
-            TextField("Language (blank = auto)", text: $settings.sttLanguage)
+            Picker("Language you speak", selection: $settings.sttLanguage) {
+                ForEach(K.Presets.languages, id: \.code) { Text($0.label).tag($0.code) }
+                if !K.Presets.languages.contains(where: { $0.code == settings.sttLanguage }) {
+                    Text(settings.sttLanguage).tag(settings.sttLanguage)
+                }
+            }
             if settings.sttEngine == .localWhisper { local } else { endpoint }
+            TestRow(label: "Test speech") { try await Transcriber.ping(); return "Works" }
         }
         .formStyle(.grouped)
     }
@@ -33,7 +39,7 @@ struct SpeechTab: View {
             .id(refresh)
             .onChange(of: settings.whisperModelPath) { _ in WhisperServer.shared.stop() }
         }
-        Section("Download a model") {
+        Section {
             ForEach(K.Whisper.models, id: \.file) { m in
                 LabeledContent(m.label) {
                     if downloader.downloading == m.file {
@@ -45,54 +51,46 @@ struct SpeechTab: View {
                 }
             }
             if let err = downloader.error { Text(err).foregroundStyle(.red).font(.caption) }
+        } header: {
+            Text("Download a model")
+        } footer: {
+            Text("For Hebrew and other languages pick a multilingual model; Large v3 Turbo is the most accurate.")
         }
         .onChange(of: downloader.downloading) { _ in refresh += 1 }
     }
 
     @ViewBuilder private var endpoint: some View {
-        Section("OpenAI-compatible /audio/transcriptions") {
+        Section("Speech service") {
+            PresetPicker(presets: K.Presets.stt, selection: settings.sttPreset) { settings.selectSTT($0) }
             TextField("Endpoint URL", text: $settings.sttURL)
             TextField("Model", text: $settings.sttModel)
-            SecureField("API key (optional)", text: $settings.sttKey)
-            Text("speaches / faster-whisper: http://localhost:8000/v1/audio/transcriptions\nLiteLLM: http://localhost:4000/v1/audio/transcriptions")
-                .font(.caption).foregroundStyle(.secondary)
+            KeyField(url: settings.sttURL, key: $settings.sttKey)
+            if settings.canReuseLLMKey {
+                Button("Use the same key as the model") { settings.sttKey = settings.llmKey }
+            }
         }
     }
 }
 
 struct ModelTab: View {
     @ObservedObject var settings: AppSettings
-    @State private var testResult: String?
-    @State private var testing = false
 
     var body: some View {
         Form {
-            Section("OpenAI-compatible /chat/completions (multimodal + tools)") {
+            Section {
+                PresetPicker(presets: K.Presets.llm, selection: settings.llmPreset) { settings.selectLLM($0) }
                 TextField("Base URL", text: $settings.llmBaseURL)
                 TextField("Model", text: $settings.llmModel)
-                SecureField("API key", text: $settings.llmKey)
-                Text("LiteLLM: http://localhost:4000/v1 · Ollama: http://localhost:11434/v1 · LM Studio: http://localhost:1234/v1 · OpenAI: https://api.openai.com/v1")
-                    .font(.caption).foregroundStyle(.secondary)
+                KeyField(url: settings.llmBaseURL, key: $settings.llmKey)
+                TestRow(label: "Test connection") { try await LLMClient.current.ping() }
+            } footer: {
+                Text("Any OpenAI-compatible service. The model must support images and tools. Keys are kept in your Keychain.")
             }
             Section("Agent") {
-                Toggle("Send a screenshot with each request", isOn: $settings.sendScreenshots)
-                Stepper("Max steps: \(settings.maxSteps)", value: $settings.maxSteps, in: 3...40)
-            }
-            HStack {
-                Button(testing ? "Testing…" : "Test connection") { test() }.disabled(testing)
-                if let r = testResult { Text(r).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                Toggle("Let WallE look at the screen when needed", isOn: $settings.sendScreenshots)
+                Stepper("Max steps: \(settings.maxSteps)", value: $settings.maxSteps, in: 3...60)
             }
         }
         .formStyle(.grouped)
-    }
-
-    private func test() {
-        testing = true
-        testResult = nil
-        Task {
-            do { testResult = "✓ \(try await LLMClient.current.ping())" }
-            catch { testResult = "✗ \(error.localizedDescription)" }
-            testing = false
-        }
     }
 }

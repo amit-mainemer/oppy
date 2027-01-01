@@ -19,6 +19,7 @@ enum Shell {
     }
 
     static func run(_ exe: String, _ args: [String], timeout: Double = K.Agent.shellTimeout) async -> Result {
+        guard !Task.isCancelled else { return Result(code: -1, output: "Cancelled.") }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: exe)
         p.arguments = args

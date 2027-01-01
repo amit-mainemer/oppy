@@ -1,18 +1,20 @@
 # AGENTS.md
 
-WallE is a native macOS menu-bar app: a floating pixel robot that listens (STT), then runs an LLM tool loop to control the Mac. Replies are one short line in a speech bubble; it never speaks.
+WallE is a native macOS menu-bar app: a floating pixel robot that listens (STT), then runs an LLM tool loop to control the Mac. Replies are one short line in a speech bubble; it never speaks, only chirps (`UI/RobotSounds.swift`).
 
 ## Layout (`Sources/WallE/`)
 - `Shared/` constants (`K`) and shared types
 - `Config/` settings (UserDefaults + Keychain), permissions
-- `Input/` global hotkeys, mic recorder with silence auto-stop, WAV encoding
+- `Input/` global hotkeys, shared mic stream, "Wall-E" wake word (on-device only), recorder with silence auto-stop, WAV encoding
 - `Speech/` transcription: local whisper.cpp server or OpenAI-compatible endpoint
 - `Agent/` LLM client, prompt, tool schemas, tool runner, risk checks
-- `Mac/` shell, keyboard, mouse, screenshots
-- `UI/` controller (state machine), overlay panel, robot sprite, bubble, settings
+- `Memory/` daily conversation, lasting facts, summarizing, secret filter
+- `Mac/` shell, keyboard, mouse, screenshots, files, apps, browser
+- `UI/` controller (state machine), overlay panel, robot sprite, bubble, settings, first-run setup
 
 ## Commands
 - `swift build` — compile
+- `make test` — unit tests; set `SNAPSHOT_DIR` to also write PNGs of the windows
 - `make app` — build `dist/WallE.app` (lite)
 - `make full` — bundle whisper.cpp + model (needs `cmake`)
 - `make run` — build and open
@@ -22,10 +24,11 @@ Follow [CODE_CONVENTIONS.md](CODE_CONVENTIONS.md): 300-line cap per file, consta
 
 ## Adding a tool
 1. Add a case to `ToolName` and a schema in `Agent/ToolSchemas.swift`.
-2. Handle it in `Agent/ToolRunner.swift`; call `ui?.status(...)` with a short label.
+2. Handle it in `Agent/ToolRunner.swift` or `ToolRunner+Workspace.swift`; call `ui?.status(...)` with a short label.
 3. If it can destroy data, route it through `gate(...)` and extend `Agent/Risk.swift`.
 
 ## Don'ts
 - No App Sandbox: the agent needs shell and Apple Events.
 - No hardcoded keys or provider-specific APIs; everything is OpenAI-compatible.
+- Never send wake-word audio off the Mac; `requiresOnDeviceRecognition` stays on.
 - Keep agent replies to one line.

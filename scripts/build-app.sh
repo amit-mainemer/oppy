@@ -35,7 +35,8 @@ if [[ "$VARIANT" == "full" ]]; then
   cp "$ROOT"/vendor/models/*.bin "$APP/Contents/Resources/models/"
 fi
 
-codesign --force --deep --sign - "$APP"
+# A stable identity keeps macOS permissions across rebuilds; "-" is ad-hoc.
+codesign --force --deep --sign "${SIGN_ID:--}" "$APP"
 ZIP="$DIST/WallE-$VARIANT.zip"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"

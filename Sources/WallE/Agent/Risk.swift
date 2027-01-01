@@ -6,7 +6,7 @@ enum Risk {
         #"\b(kill|killall|pkill)\b"#, #"\bdiskutil\s+(erase|partition|unmount|zero)"#,
         #"\bch(mod|own)\s+-R"#, #">\s*/dev/"#, #"(curl|wget)[^|]*\|\s*(ba|z)?sh"#,
         #"\bgit\s+push\b.*(-f\b|--force)"#, #"\bgit\s+(reset\s+--hard|clean\s+-\w*f)"#,
-        #"\blaunchctl\b"#, #"\bdefaults\s+delete"#, #"\bcsrutil\b"#, #"\bsrm\b"#, #"\btruncate\b"#,
+        #"\blaunchctl\b"#, #"\bdefaults\s+delete"#, #"\bdefaults\b.*walle"#, #"\bcsrutil\b"#, #"\bsrm\b"#, #"\btruncate\b"#,
         #"\bmv\s.*\s/dev/null"#, #"\bcrontab\s+-r"#,
     ]
 
@@ -19,6 +19,16 @@ enum Risk {
 
     static func isRisky(appleScript script: String) -> Bool {
         matches(script, scriptPatterns) || (script.contains("do shell script") && isRisky(shell: script))
+    }
+
+    private static let sensitivePaths = [
+        #"/\.(ssh|aws|gnupg|kube|docker)(/|$)"#, #"/\.(zsh|bash|profile|netrc|npmrc|gitconfig|config/gh)"#,
+        #"/\.env(\.|$)"#, #"/\.git/"#, #"/Library/(LaunchAgents|LaunchDaemons|Keychains)"#,
+        #"^(/private)?/(etc|System|usr|bin|sbin|var/db)/"#, #"\.(pem|key|p12)$"#, #"/id_(rsa|ed25519|ecdsa)"#,
+    ]
+
+    static func isSensitive(_ url: URL) -> Bool {
+        matches(url.path, sensitivePaths) || matches(url.resolvingSymlinksInPath().path, sensitivePaths)
     }
 
     static func needsConfirm(_ risky: Bool, policy: ConfirmPolicy) -> Bool {

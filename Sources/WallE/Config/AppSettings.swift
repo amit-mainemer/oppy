@@ -22,6 +22,11 @@ final class AppSettings: ObservableObject {
     @Published var hotkey: HotkeyPreset { didSet { d.set(hotkey.rawValue, forKey: K.Keys.hotkey) } }
     @Published var silenceSeconds: Double { didSet { d.set(silenceSeconds, forKey: K.Keys.silenceSeconds) } }
     @Published var robotScale: Double { didSet { d.set(robotScale, forKey: K.Keys.robotScale) } }
+    @Published var wakeEnabled: Bool { didSet { d.set(wakeEnabled, forKey: K.Keys.wakeEnabled) } }
+    @Published var memoryEnabled: Bool { didSet { d.set(memoryEnabled, forKey: K.Keys.memoryEnabled) } }
+    @Published var soundsEnabled: Bool { didSet { d.set(soundsEnabled, forKey: K.Keys.soundsEnabled) } }
+    @Published var keepListening: Bool { didSet { d.set(keepListening, forKey: K.Keys.keepListening) } }
+    @Published var editor: EditorApp { didSet { d.set(editor.rawValue, forKey: K.Keys.editor) } }
 
     private init() {
         d.register(defaults: [
@@ -33,6 +38,10 @@ final class AppSettings: ObservableObject {
             K.Keys.maxSteps: K.Defaults.maxSteps,
             K.Keys.silenceSeconds: K.Defaults.silenceSeconds,
             K.Keys.robotScale: K.Defaults.robotScale,
+            K.Keys.wakeEnabled: true,
+            K.Keys.memoryEnabled: true,
+            K.Keys.soundsEnabled: true,
+            K.Keys.keepListening: true,
         ])
         let defaultEngine: STTEngine = WhisperLocator.binary != nil ? .localWhisper : .endpoint
         sttEngine = STTEngine(rawValue: d.string(forKey: K.Keys.sttEngine) ?? "") ?? defaultEngine
@@ -50,5 +59,44 @@ final class AppSettings: ObservableObject {
         hotkey = HotkeyPreset(rawValue: d.string(forKey: K.Keys.hotkey) ?? "") ?? .optSpace
         silenceSeconds = d.double(forKey: K.Keys.silenceSeconds)
         robotScale = d.double(forKey: K.Keys.robotScale)
+        wakeEnabled = d.bool(forKey: K.Keys.wakeEnabled)
+        memoryEnabled = d.bool(forKey: K.Keys.memoryEnabled)
+        soundsEnabled = d.bool(forKey: K.Keys.soundsEnabled)
+        keepListening = d.bool(forKey: K.Keys.keepListening)
+        editor = EditorApp(rawValue: d.string(forKey: K.Keys.editor) ?? "") ?? .auto
+    }
+
+    // MARK: - Service presets
+
+    var llmPreset: String { Self.preset(K.Presets.llm, llmBaseURL) }
+    var sttPreset: String { Self.preset(K.Presets.stt, sttURL) }
+
+    /// Each service keeps its own key, so one provider's key is never sent to another.
+    func selectLLM(_ name: String) {
+        guard name != llmPreset else { return }
+        Keychain.set(llmKey, for: "\(K.Keys.llmKey)@\(llmPreset)")
+        let p = K.Presets.llm.first { $0.name == name }
+        llmBaseURL = p?.url ?? ""
+        llmModel = p?.model ?? ""
+        llmKey = Keychain.get("\(K.Keys.llmKey)@\(name)")
+    }
+
+    func selectSTT(_ name: String) {
+        guard name != sttPreset else { return }
+        Keychain.set(sttKey, for: "\(K.Keys.sttKey)@\(sttPreset)")
+        let p = K.Presets.stt.first { $0.name == name }
+        sttURL = p?.url ?? ""
+        sttModel = p?.model ?? ""
+        sttKey = Keychain.get("\(K.Keys.sttKey)@\(name)")
+    }
+
+    /// True when speech and LLM use the same provider, so the key can be reused.
+    var canReuseLLMKey: Bool {
+        guard !llmKey.isEmpty, sttKey != llmKey, let a = URL(string: llmBaseURL), let b = URL(string: sttURL) else { return false }
+        return a.host != nil && a.host == b.host && a.port == b.port && a.scheme == b.scheme
+    }
+
+    private static func preset(_ list: [ServicePreset], _ url: String) -> String {
+        list.first { $0.url == url.trimmed.noTrailingSlash }?.name ?? K.Presets.custom
     }
 }

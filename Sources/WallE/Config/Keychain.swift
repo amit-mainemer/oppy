@@ -2,9 +2,12 @@ import Foundation
 import Security
 
 enum Keychain {
+    // Tests point this elsewhere so they never touch real keys.
+    static var service = K.keychainService
+
     private static func query(_ account: String) -> JSON {
         [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: K.keychainService,
+         kSecAttrService as String: service,
          kSecAttrAccount as String: account]
     }
 

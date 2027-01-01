@@ -15,8 +15,8 @@ enum STTEngine: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .localWhisper: return "Local whisper.cpp"
-        case .endpoint: return "OpenAI-compatible endpoint"
+        case .localWhisper: return "On this Mac (whisper.cpp)"
+        case .endpoint: return "Online service or custom server"
         }
     }
 }
@@ -57,6 +57,46 @@ enum HotkeyPreset: String, CaseIterable, Identifiable {
     static let keyCode = UInt32(kVK_Space)
 }
 
+enum EditorApp: String, CaseIterable, Identifiable {
+    case auto, vscode, cursor, windsurf, xcode
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .auto: return "Automatic"
+        case .vscode: return "VS Code"
+        case .cursor: return "Cursor"
+        case .windsurf: return "Windsurf"
+        case .xcode: return "Xcode"
+        }
+    }
+    var bundleID: String? {
+        switch self {
+        case .auto: return nil
+        case .vscode: return "com.microsoft.VSCode"
+        case .cursor: return "com.todesktop.230313mzl4w4u92"
+        case .windsurf: return "com.exafunction.windsurf"
+        case .xcode: return "com.apple.dt.Xcode"
+        }
+    }
+    /// Command-line launcher inside VS Code style bundles.
+    var cli: String? {
+        switch self {
+        case .vscode: return "code"
+        case .cursor: return "cursor"
+        case .windsurf: return "windsurf"
+        case .auto, .xcode: return nil
+        }
+    }
+}
+
+struct ServicePreset: Identifiable, Equatable {
+    let name: String
+    let url: String
+    let model: String
+    var keyPage: String? = nil
+    var id: String { name }
+}
+
 struct ToolResult {
     var text: String
     var image: JSON? = nil
@@ -78,5 +118,6 @@ protocol AgentUI: AnyObject {
 extension String {
     var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     var noTrailingSlash: String { hasSuffix("/") ? String(dropLast()) : self }
+    var isLocalURL: Bool { ["localhost", "127.0.0.1"].contains(URL(string: self)?.host ?? "") }
     func clipped(_ max: Int) -> String { count > max ? String(prefix(max)) + "…" : self }
 }

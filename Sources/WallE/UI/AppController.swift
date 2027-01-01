@@ -5,16 +5,24 @@ import Carbon
 final class AppController: ObservableObject, AgentUI {
     static let shared = AppController()
 
-    @Published private(set) var mood: Mood = .idle { didSet { updateEscape() } }
+    @Published private(set) var mood: Mood = .idle { didSet { updateEscape(); syncWake() } }
     @Published private(set) var bubble: String?
-    @Published private(set) var heard: String?
     @Published private(set) var confirmText: String?
     @Published private(set) var level: Float = 0
-    @Published var typing = false
+    @Published private(set) var wakeProblem: String?
+    @Published var typing = false { didSet { syncWake() } }
     @Published var draft = ""
 
     private let recorder = AudioRecorder()
-    private let agent = Agent()
+    private let wake = WakeListener()
+    private let agent = Agent(memory: .shared)
+    private var fromWake = false
+    private var suspended = false
+    private var wakeTimer: Timer?
+    /// True from the first spoken command until "bye Wall-E" or Stop.
+    private var conversing = false
+    private var openMic = false
+    private var wakeBlocker: String?
     private var task: Task<Void, Never>?
     private var confirmCont: CheckedContinuation<Bool, Never>?
     private var idleWork: DispatchWorkItem?
@@ -22,12 +30,14 @@ final class AppController: ObservableObject, AgentUI {
     private init() {
         recorder.onLevel = { [weak self] in self?.level = $0 }
         recorder.onAutoStop = { [weak self] in self?.finishListening() }
+        wake.onWake = { [weak self] in self?.heardWakeWord($0) }
+        wake.onProblem = { [weak self] in self?.wakeProblem = $0 }
     }
 
     // MARK: - Entry points
 
     func primaryAction() {
-        if mood == .listening { finishListening() }
+        if mood == .listening { openMic && !recorder.hasSpeech ? cancel() : finishListening() }
         else if mood.isBusy { cancel() }
         else { startListening() }
     }
@@ -36,7 +46,7 @@ final class AppController: ObservableObject, AgentUI {
         guard !mood.isBusy else { return }
         if mood == .listening { _ = recorder.stop() }
         idleWork?.cancel()
-        heard = nil
+        conversing = false
         bubble = nil
         mood = .idle
         typing = true
@@ -47,21 +57,72 @@ final class AppController: ObservableObject, AgentUI {
         typing = false
         draft = ""
         guard !text.isEmpty else { return }
-        heard = text
         task = Task { await runAgent(text) }
     }
 
     func cancel() {
+        guard mood.wantsEscape || typing else { return }
         task?.cancel()
         task = nil
         answerConfirm(false)
         if mood == .listening { _ = recorder.stop() }
         typing = false
-        show(.idle, "Cancelled.", linger: K.Linger.short)
+        conversing = false
+        show(.idle, "Stopped.", linger: K.Linger.short)
     }
 
     func greet() {
-        show(.success, "Hi! \(AppSettings.shared.hotkey.label) to talk.", linger: K.Linger.maximum)
+        let key = AppSettings.shared.hotkey.label
+        let hint = wake.isRunning ? "Hi! Say “Wall-E” or press \(key)." : "Hi! \(key) to talk."
+        show(.success, hint, linger: K.Linger.maximum)
+    }
+
+    // MARK: - Wake word
+
+    /// The timer picks up newly granted permissions and recovers after mic changes.
+    func startWakeWord() {
+        wakeTimer = Timer.scheduledTimer(withTimeInterval: K.Wake.retryInterval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.syncWake() }
+        }
+        syncWake()
+    }
+
+    /// An update can void earlier grants, so ask again instead of silently not listening.
+    func requestWakeAccess() async {
+        guard AppSettings.shared.wakeEnabled, UserDefaults.standard.bool(forKey: K.Keys.didSetup),
+              Permissions.wakeBlocker != nil else { return }
+        _ = await Permissions.requestMic()
+        _ = await Permissions.requestSpeech()
+        syncWake()
+        guard !mood.isBusy, mood != .listening, !typing else { return }
+        if let wakeBlocker { show(.error, wakeBlocker) } else { greet() }
+    }
+
+    /// Stops listening while the screen is locked, so nobody can command a locked Mac.
+    func suspendWake(_ on: Bool) {
+        suspended = on
+        if on { mood == .listening ? cancel() : (conversing = false) }
+        syncWake()
+    }
+
+    func syncWake() {
+        let enabled = AppSettings.shared.wakeEnabled
+        if !enabled { wakeProblem = nil }
+        let blocker = enabled ? Permissions.wakeBlocker : nil
+        if blocker != wakeBlocker {
+            wakeBlocker = blocker
+            wakeProblem = blocker
+        }
+        let want = enabled && !suspended && !typing && !mood.isBusy && mood != .listening && blocker == nil
+        guard want != wake.isRunning else { return }
+        guard want else { return wake.stop() }
+        do { try wake.start() } catch { wakeProblem = error.localizedDescription }
+    }
+
+    private func heardWakeWord(_ hit: WakeListener.Hit) {
+        guard !mood.isBusy, mood != .listening, !typing else { return }
+        wakeProblem = nil
+        beginRecording(after: hit)
     }
 
     // MARK: - Listening
@@ -74,15 +135,24 @@ final class AppController: ObservableObject, AgentUI {
                 show(.error, "Microphone access denied.")
                 return
             }
-            do {
-                recorder.silenceSeconds = AppSettings.shared.silenceSeconds
-                try recorder.start()
-                heard = nil
-                mood = .listening
-                bubble = "Listening…"
-            } catch {
-                show(.error, error.localizedDescription)
-            }
+            beginRecording()
+        }
+    }
+
+    private func beginRecording(after hit: WakeListener.Hit? = nil) {
+        idleWork?.cancel()
+        do {
+            recorder.silenceSeconds = AppSettings.shared.silenceSeconds
+            openMic = false
+            conversing = AppSettings.shared.keepListening
+            try recorder.start(after: hit)
+            let chirp = RobotSounds.play(.wake)
+            if chirp > 0 { recorder.ignoreLevels(for: chirp + K.Sound.echoTail) }
+            fromWake = hit != nil
+            mood = .listening
+            bubble = "Listening…"
+        } catch {
+            show(.error, error.localizedDescription)
         }
     }
 
@@ -90,32 +160,80 @@ final class AppController: ObservableObject, AgentUI {
         guard mood == .listening else { return }
         let wav = recorder.stop()
         level = 0
-        guard let wav else { return show(.idle, "Didn't catch that.", linger: K.Linger.short) }
+        let followUp = openMic
+        guard let wav else { return missed(followUp) }
         mood = .transcribing
         bubble = "…"
         task = Task {
             do {
-                let text = try await Transcriber.transcribe(wav)
+                let raw = try await Transcriber.transcribe(wav)
                 try Task.checkCancellation()
-                guard !text.isEmpty else { return show(.idle, "Didn't catch that.", linger: K.Linger.short) }
-                heard = text
-                await runAgent(text)
+                MemoryStore.shared.transcript.add(.heard, raw.isEmpty ? "(nothing)" : raw)
+                if WakeWord.isGoodbye(raw) { return sayGoodbye() }
+                let text = followUp ? WakeWord.command(in: raw, searchPrefix: K.Wake.followUpPrefix)
+                    : fromWake ? WakeWord.command(in: raw) : raw
+                guard !text.isEmpty, !(followUp && WakeWord.isNoise(text)) else { return missed(followUp) }
+                await runAgent(text, followUp: followUp)
             } catch is CancellationError {
             } catch {
+                conversing = false
                 show(.error, error.localizedDescription)
             }
         }
     }
 
-    private func runAgent(_ text: String) async {
+    // MARK: - Conversation
+
+    /// Opens the mic again after a reply, keeping the reply on screen for a while.
+    private func listenAgain(after reply: String? = nil, cue: RobotSounds.Cue? = nil) {
+        RobotSounds.stopWork()
+        idleWork?.cancel()
+        do {
+            recorder.silenceSeconds = AppSettings.shared.silenceSeconds
+            try recorder.start(openMic: true)
+            if let cue { recorder.ignoreLevels(for: RobotSounds.play(cue) + K.Sound.echoTail) }
+            openMic = true
+            fromWake = false
+            mood = .listening
+            bubble = reply ?? "Listening…"
+            guard let reply else { return }
+            let work = DispatchWorkItem { [weak self] in
+                if self?.mood == .listening { self?.bubble = "Listening…" }
+            }
+            idleWork = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + K.Linger.duration(reply), execute: work)
+        } catch {
+            conversing = false
+            show(.error, error.localizedDescription)
+        }
+    }
+
+    private func missed(_ followUp: Bool) {
+        if followUp, conversing { return listenAgain() }
+        conversing = false
+        show(.idle, "Didn't catch that.", linger: K.Linger.short)
+    }
+
+    private func sayGoodbye() {
+        conversing = false
+        show(.success, "Bye!", linger: K.Linger.short)
+    }
+
+    private func runAgent(_ text: String, followUp: Bool = false) async {
         mood = .thinking
         bubble = "Thinking…"
+        RobotSounds.startWork { [weak self] in self?.mood == .thinking || self?.mood == .working }
         do {
-            let reply = try await agent.run(text, ui: self)
-            show(.success, reply)
+            let reply = try await agent.run(text, ui: self, openMic: followUp)
+            try Task.checkCancellation()
+            if conversing { reply == K.Agent.ignoreReply ? listenAgain() : listenAgain(after: reply, cue: .reply) }
+            else if reply == K.Agent.ignoreReply { show(.idle, nil) }
+            else { show(.success, reply) }
         } catch is CancellationError {
         } catch {
-            if !Task.isCancelled { show(.error, error.localizedDescription) }
+            guard !Task.isCancelled else { return }
+            if conversing { listenAgain(after: error.localizedDescription, cue: .error) }
+            else { show(.error, error.localizedDescription) }
         }
     }
 
@@ -151,9 +269,9 @@ final class AppController: ObservableObject, AgentUI {
         mood = m
         bubble = text
         confirmText = nil
-        let auto = m == .error ? K.Linger.error
-            : min(K.Linger.maximum, max(K.Linger.minimum, Double(text?.count ?? 0) * K.Linger.perChar))
-        scheduleIdle(after: linger ?? auto)
+        RobotSounds.stopWork()
+        if m == .success { RobotSounds.play(.reply) } else if m == .error { RobotSounds.play(.error) }
+        scheduleIdle(after: linger ?? (m == .error ? K.Linger.error : K.Linger.duration(text ?? "")))
     }
 
     private func scheduleIdle(after secs: Double) {
@@ -162,7 +280,6 @@ final class AppController: ObservableObject, AgentUI {
             guard let self, !self.mood.isBusy, self.mood != .listening, !self.typing else { return }
             self.mood = .idle
             self.bubble = nil
-            self.heard = nil
         }
         idleWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + secs, execute: work)
@@ -170,11 +287,13 @@ final class AppController: ObservableObject, AgentUI {
 
     private func updateEscape() {
         let hk = HotKeys.shared
-        if mood.wantsEscape, !hk.isRegistered(K.HotKeyID.escape) {
+        // An open mic can last for hours, so it must not take Esc away from other apps.
+        let wants = mood.wantsEscape && !(mood == .listening && openMic)
+        if wants, !hk.isRegistered(K.HotKeyID.escape) {
             hk.register(K.HotKeyID.escape, keyCode: UInt32(kVK_Escape), modifiers: 0) { [weak self] in
                 self?.cancel()
             }
-        } else if !mood.wantsEscape {
+        } else if !wants {
             hk.unregister(K.HotKeyID.escape)
         }
     }
