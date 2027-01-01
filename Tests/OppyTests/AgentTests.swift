@@ -2,7 +2,7 @@ import XCTest
 @testable import Oppy
 
 /// Plays scripted LLM replies so the whole agent loop runs offline.
-private final class FakeLLM: URLProtocol {
+final class FakeLLM: URLProtocol {
     static var replies: [JSON] = []
     static var requests: [JSON] = []
 
@@ -24,7 +24,7 @@ private final class FakeLLM: URLProtocol {
 }
 
 @MainActor
-private final class FakeUI: AgentUI {
+final class FakeUI: AgentUI {
     var allow = true
     var asked: [String] = []
     func thinking() {}

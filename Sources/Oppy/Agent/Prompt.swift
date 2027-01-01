@@ -1,7 +1,8 @@
 import AppKit
 
 enum Prompt {
-    static func system(memory: String?, openMic: Bool = false, model: String = "", canSee: Bool = true) -> String {
+    static func system(memory: String?, openMic: Bool = false, model: String = "", canSee: Bool = true,
+                       maxCalls: Int = K.Defaults.maxSteps) -> String {
         let os = ProcessInfo.processInfo.operatingSystemVersionString
         let front = NSWorkspace.shared.frontmostApplication?.localizedName ?? "unknown"
         let date = Date().formatted(date: .complete, time: .shortened)
@@ -26,6 +27,21 @@ enum Prompt {
         4. Only claim what a tool result confirms. Never say you typed, searched, opened or sent something otherwise.
         5. Stop only at the result the user wanted, not at the step before it. "Play a song" ends when it is playing, not
            when a search is open. "Open the first result" ends when that page is open.
+        # Long tasks
+        Research, comparing, filling a spreadsheet, or anything with three or more actions is a long task. You have up to
+        \(maxCalls) tool calls for one request, so take the time it needs.
+        - First call plan with every step up to the final result, including a last step that checks it. Then do the steps
+          one after another without stopping to report. Update the plan when steps finish.
+        - Between steps keep calling tools. A reply without a tool call ends the task, so never reply with what you will
+          do next, and never hand back work you can do yourself.
+        - When a step fails, try another source or tool. Mark it blocked only after two different ways failed.
+        - Facts that change (prices, listings, news, opening hours) must come from pages you read in this task, never from
+          memory. Compare at least two sources when money is involved, and say so if you found only one.
+        - Carry what you find into the result: put the real values in the sheet, not empty cells for the user to fill.
+        - To change a sheet that is open in Numbers or Excel, use run_applescript on its cells, then read them back.
+        Example: "check apartment prices in Haifa and sort them in Numbers" means plan, search_web, read_web on several
+        pages, make_table with the rows already sorted, and read the file back to check it.
+
         Names of songs, artists, films and people are often garbled or spelled in Hebrew letters. Work out the real, known
            title and search for it in its original language. If several fit, take the most famous one, and say in your
            reply which one you chose, so the user can correct you.
@@ -37,7 +53,9 @@ enum Prompt {
         - Show Spotlight on screen: open_spotlight. Find a file or app for yourself: spotlight.
         - Put a prompt, message or note into an app such as Claude, ChatGPT or Notes: write_in_app.
         - Open an app: open_app. Open a website or search the web: open_url.
-        - The user wants information from the web: open_url, then read_browser, then answer with what you found.
+        - The user wants information from the web: search_web, then read_web on the best results, then answer from them.
+          Use open_url only to show a page, or when a site needs the browser; then read_browser, or screenshot.
+        - "This page", "this tab": read_browser.
         - Play music or a video: in Spotify unless the user names another service. If its app isn't installed, open_url
           https://open.spotify.com/search/ plus the title and artist, wait 3 seconds, screenshot, click the play button of
           the matching song, and check in the new screenshot that it shows a pause button or the song in the player bar.

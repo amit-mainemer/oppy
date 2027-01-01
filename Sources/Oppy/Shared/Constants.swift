@@ -15,7 +15,7 @@ enum K {
         static let sttModel = "whisper-1"
         static let llmBaseURL = "http://localhost:4000/v1"
         static let llmModel = "gpt-5.6-sol"
-        static let maxSteps = 25
+        static let maxSteps = 30
         static let silenceSeconds = 1.2
         static let robotScale = 0.8
     }
@@ -115,8 +115,20 @@ enum K {
         static let maxShellTimeout = 300.0
         static let maxToolOutput = 6000
         static let maxReplyChars = 220
+        /// How often Oppy is sent back to an unfinished plan without making progress.
+        static let maxReminders = 3
+        /// Older screenshots are dropped from a long task: they are costly and out of date.
+        static let maxScreenshots = 2
         static let ignoreReply = "IGNORE"
         static let requestTimeout: TimeInterval = 180
+    }
+
+    enum Web {
+        static let searchURL = "https://html.duckduckgo.com/html/"
+        static let timeout: TimeInterval = 20
+        static let maxResults = 8
+        static let maxText = 5500
+        static let maxHTML = 2_000_000
     }
 
     enum Typing {

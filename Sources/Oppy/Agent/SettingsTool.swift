@@ -36,7 +36,7 @@ enum SettingsTool {
             toggle("see_screen", "may take screenshots when needed", s, \.sendScreenshots, riskyOn: true),
             number("robot_size", "0.6 to 1.6", s, \.robotScale, 0.6...1.6),
             number("silence_seconds", "pause that ends a command, 0.6 to 3", s, \.silenceSeconds, 0.6...3),
-            Option(name: "max_steps", about: "most steps per request, 3 to 60", get: { "\(s.maxSteps)" },
+            Option(name: "max_steps", about: "most tool calls per request, 3 to 60", get: { "\(s.maxSteps)" },
                    set: { s.maxSteps = Int(try parse($0, 3...60)) }),
             choice("confirm_actions", "when to ask before acting", s, \.confirmPolicy) { $0 != ConfirmPolicy.always.rawValue },
             choice("talk_hotkey", "shortcut to start talking", s, \.hotkey),

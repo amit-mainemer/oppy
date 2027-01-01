@@ -10,6 +10,7 @@ A tiny open-source AI agent that lives at the top center of your screen. Talk to
 - **Safe by default.** Risky actions (`rm`, `sudo`, `kill`, force-push, deleting via AppleScript…) ask first.
 - **Hands-free.** Say "Hey Oppy" and keep talking. The name is detected on your Mac, never in the cloud.
 - **Finds anything.** Searches your whole Mac through Spotlight.
+- **Finishes long tasks.** He writes himself a checklist, searches and reads the web, and keeps going for up to 30 actions. Change the limit in Settings.
 - **Remembers.** Today's conversation and your lasting preferences survive restarts.
 - **Quiet.** It never talks back: short replies in a speech bubble, plus small robot chirps you can turn off.
 

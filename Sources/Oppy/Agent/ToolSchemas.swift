@@ -22,6 +22,9 @@ enum ToolName: String, CaseIterable {
     case makeTable = "make_table"
     case openInEditor = "open_in_editor"
     case readBrowser = "read_browser"
+    case searchWeb = "search_web"
+    case readWeb = "read_web"
+    case plan
     case oppySettings = "oppy_settings"
     case remember
     case forget
@@ -49,7 +52,7 @@ enum ToolSchemas {
            ["script": str("Complete AppleScript source")], ["script"]),
         fn(.openApp, "Open an app, or bring it to the front. Only opens it: types and searches nothing. Windows names like Excel are mapped to the installed Mac app.",
            ["name": str("App name, e.g. Safari")], ["name"]),
-        fn(.openURL, "Open a web page in the default browser. To search the web, pass https://www.google.com/search?q=... with the user's words. Returns no page content: call read_browser next if the user wants an answer.",
+        fn(.openURL, "Open a web page in the default browser. To search the web, pass https://www.google.com/search?q=... with the user's words. Shows the page to the user and returns no content. To find something out yourself, use search_web and read_web.",
            ["url": str("Full URL, including the encoded search words for a search")], ["url"]),
         fn(.typeText, "Type text at the cursor in the app in front. Each line break presses Return. Only for a field that is already focused; otherwise use write_in_app, or open_spotlight for Spotlight.",
            ["text": str("Exact text to type")], ["text"]),
@@ -100,7 +103,15 @@ enum ToolSchemas {
         fn(.oppySettings, "Read or change Oppy's own settings: sounds, robot size, wake word, listening, language, hotkey, AI model and more. 'list' shows every setting with its current value and allowed values; call it before 'set' unless you know both. 'open' shows the Settings window, for API keys and anything not in the list.",
            ["action": ["type": "string", "enum": ["list", "set", "open"]], "name": str("Setting name from list; needed for set"),
             "value": str("New value, in the format shown by list; needed for set")], ["action"]),
-        fn(.readBrowser, "Get the title, URL and text of the current browser tab. Use after open_url to answer questions from a page."),
+        fn(.readBrowser, "Get the title, URL and text of the current browser tab. Use for the page the user is looking at."),
+        fn(.searchWeb, "Search the web without opening a browser. Returns titles, addresses and short summaries. Then call read_web on the best results.",
+           ["query": str("Search words, in the language most likely to have the answer")], ["query"]),
+        fn(.readWeb, "Get the text of a web page without opening a browser.",
+           ["url": str("Full URL"), "start": num("Character to continue from, when an earlier call said there is more")], ["url"]),
+        fn(.plan, "Write or update your checklist for a request that needs three or more actions. Call it first with every step, then again as steps finish. Always send the whole list. You can't finish while a step is pending.",
+           ["steps": ["type": "array", "items": ["type": "object", "required": ["step", "status"], "properties": [
+               "step": str("Short, in the user's language"),
+               "status": ["type": "string", "enum": TaskPlan.Status.allCases.map(\.rawValue)] as JSON] as JSON] as JSON] as JSON], ["steps"]),
     ]
 
     private static let memory: [JSON] = [

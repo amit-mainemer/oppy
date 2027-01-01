@@ -41,12 +41,15 @@ final class Agent {
         if memory.today.isEmpty { history.clear() }
         history.expire()
         var messages: [JSON] = [["role": "system", "content": Prompt.system(memory: context, openMic: openMic,
-                                                                                        model: s.llmModel, canSee: s.sendScreenshots)]]
+                                                                                        model: s.llmModel, canSee: s.sendScreenshots, maxCalls: s.maxSteps)]]
         messages += history.messages
         messages.append(["role": "user", "content": task])
         let start = messages.count
 
-        for _ in 0..<max(1, s.maxSteps) {
+        // Plan updates don't use up the limit, so turns are capped as well.
+        var used = 0, turns = 0
+        while used < max(1, s.maxSteps), turns < s.maxSteps * 2 {
+            turns += 1
             try Task.checkCancellation()
             ui.thinking()
             let msg = try await llm.chat(messages, tools: schemas)
@@ -59,6 +62,11 @@ final class Agent {
             messages.append(assistant)
 
             if calls.isEmpty {
+                if let reminder = tools.plan.reminder() {
+                    memory.transcript.add(.result, reminder)
+                    messages.append(["role": "user", "content": reminder])
+                    continue
+                }
                 let reply = Prompt.cleanReply(text)
                 if !(openMic && reply.hasPrefix(K.Agent.ignoreReply)) {
                     history.add(task: task, steps: Array(messages[start...]))
@@ -70,6 +78,7 @@ final class Agent {
             for call in calls {
                 try Task.checkCancellation()
                 let fn = call["function"] as? JSON ?? [:]
+                if fn["name"] as? String != ToolName.plan.rawValue { used += 1 }
                 memory.transcript.add(.tool, "\(fn["name"] ?? "?") \(fn["arguments"] ?? "")")
                 let result = await tools.run(fn["name"] as? String ?? "", Self.arguments(fn["arguments"]))
                 memory.transcript.add(.result, result.text)
@@ -81,10 +90,28 @@ final class Agent {
                 if let img = result.image { images.append(img) }
             }
             if !images.isEmpty {
+                Self.dropOldScreenshots(&messages, keeping: K.Agent.maxScreenshots - 1)
                 messages.append(["role": "user", "content": [["type": "text", "text": "Screenshot you asked for. Context only; continue with the user's request."]] + images])
             }
         }
-        return "Stopped after \(s.maxSteps) steps."
+        let reply = try await wrapUp(messages, llm: llm, tools: schemas, limit: s.maxSteps)
+        // Kept in the chat, so "continue" picks up from here.
+        history.add(task: task, steps: Array(messages[start...]) + [["role": "assistant", "content": reply]])
+        return reply
+    }
+
+    /// At the limit, says what is done and what is left.
+    private func wrapUp(_ messages: [JSON], llm: LLMClient, tools: [JSON], limit: Int) async throws -> String {
+        let ask = "You used all \(limit) actions for this request. Call no more tools. In one short line, in the user's language, "
+            + "say what is done and what is left, and that they can say \"continue\"."
+        let msg = try await llm.chat(messages + [["role": "user", "content": ask]], tools: tools)
+        let text = (msg["content"] as? String)?.trimmed ?? ""
+        return text.isEmpty ? "Stopped after \(limit) actions. Say \"continue\" and I'll go on." : Prompt.cleanReply(text)
+    }
+
+    private static func dropOldScreenshots(_ messages: inout [JSON], keeping: Int) {
+        let shots = messages.indices.filter { messages[$0]["role"] as? String == "user" && messages[$0]["content"] is [JSON] }
+        for i in shots.dropLast(keeping) { messages[i]["content"] = "An older screenshot was here. Take a new one if you need it." }
     }
 
     /// Ensures ids exist and arguments are JSON strings, as OpenAI-style APIs expect.

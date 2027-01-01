@@ -79,6 +79,21 @@ extension ToolRunner {
             ui?.status("Reading the page…")
             return ToolResult(text: try await Browser.readPage())
 
+        case .searchWeb:
+            let query = try a.string("query")
+            ui?.status("Searching the web for \(query.clipped(40))…")
+            return ToolResult(text: try await Web.search(query))
+
+        case .readWeb:
+            let url = try a.string("url")
+            ui?.status("Reading \(URL(string: url)?.host ?? "the page")…")
+            return ToolResult(text: try await Web.read(url, from: Int(a.double("start") ?? 0)))
+
+        case .plan:
+            try plan.update(a["steps"])
+            if let progress = plan.progress { ui?.status(progress) }
+            return ToolResult(text: plan.open.isEmpty ? "All steps are closed. Check the result, then reply." : "Plan saved, \(plan.open.count) open. Do the next step.")
+
         case .oppySettings:
             switch a["action"] as? String {
             case "open":
@@ -136,6 +151,8 @@ extension ToolRunner {
         case .openInEditor: return "opened \(arg("path")) in editor"
         case .oppySettings: return a["action"] as? String == "set" ? "set \(arg("name")) to \(arg("value"))" : nil
         case .readBrowser: return "read the browser page"
+        case .searchWeb: return "searched the web for \(arg("query"))"
+        case .readWeb: return "read \(arg("url"))"
         default: return nil
         }
     }

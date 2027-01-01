@@ -22,8 +22,10 @@ enum Browser {
             ? await script("tell application id \"\(id)\" to return text of \(tab)")
             : await script("tell application id \"\(id)\" to execute \(tab) javascript \"document.body.innerText\"")
         guard body.code == 0 else {
-            return info.output.trimmed + "\n\nPage text unavailable. In Chrome-based browsers the user must turn on "
-                + "View > Developer > Allow JavaScript from Apple Events. Use a screenshot for now."
+            // Chrome-based browsers block this until the user allows it, so fetch the page ourselves.
+            let url = info.output.trimmed.split(separator: "\n").last.map(String.init) ?? ""
+            if let text = try? await Web.read(url) { return text }
+            throw OppyError("This page can't be read here: \(info.output.trimmed.clipped(300)). Use screenshot and scroll, or search_web.")
         }
         return (info.output.trimmed + "\n\n" + body.output.trimmed).clipped(K.Agent.maxToolOutput)
     }

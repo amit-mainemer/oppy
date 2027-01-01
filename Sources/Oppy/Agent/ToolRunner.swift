@@ -6,6 +6,7 @@ final class ToolRunner {
     private(set) var actions: [String] = []
     /// Something only the user can fix; shown as is instead of letting the model paraphrase it.
     private(set) var blocker: String?
+    var plan = TaskPlan()
     private var policy: ConfirmPolicy { AppSettings.shared.confirmPolicy }
 
     let memory: MemoryStore
