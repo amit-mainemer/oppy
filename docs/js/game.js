@@ -19,17 +19,18 @@ export class Game {
     this.reset(true);
   }
 
-  resize(w, h) {
-    const from = this.w;
-    Object.assign(this, { w, h, floor: h - 20, folderY: h - 165 });
+  /** `w` is the playing field; `full` is the whole picture, with the field in its middle. */
+  resize(w, h, { full = w, ground = 20 } = {}) {
+    const from = this.w, floor = Math.round(h - ground);
+    Object.assign(this, { w, h, full, pad: Math.round((full - w) / 2), floor, folderY: floor - 145 });
     this.folders = NAMES.map((kind, i) => ({ kind, x: Math.round(w * (0.15 + 0.35 * i)), pulse: 0 }));
     const layer = (paint) => {
-      const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+      const c = Object.assign(document.createElement("canvas"), { width: full, height: h });
       paint(c.getContext("2d"));
       return c;
     };
-    this.sky = layer((c) => drawSky(c, w, this.floor));
-    this.ground = layer((c) => drawGround(c, w, h, this.floor));
+    this.sky = layer((c) => drawSky(c, full, floor));
+    this.ground = layer((c) => drawGround(c, full, h, floor));
     if (from && this.items) {
       const k = w / from;
       this.x *= k;
@@ -124,11 +125,11 @@ export class Game {
       if (i.rest) {
         if (i.kind === "bug") {
           i.x += (i.x < this.w / 2 ? -1 : 1) * 70 * dt;
-          return i.x > -12 && i.x < this.w + 12;
+          return i.x > -12 - this.pad && i.x < this.w + this.pad + 12;
         }
         if (i.kind === "magnet" && (i.age = (i.age ?? 0) + dt) > 5) return false;
       } else {
-        i.vy = Math.min(i.vy + TUNE.gravity * dt, TUNE.maxFall);
+        i.vy = Math.min(i.vy + TUNE.gravity * dt, TUNE.maxFall * Math.max(1, this.h / 400));
         i.x = clamp(i.x + i.vx * dt, 8, this.w - 8);
         i.y += i.vy * dt;
         i.a += i.vx * 0.03 * dt;
@@ -227,11 +228,13 @@ export class Game {
 
   draw(ctx, time) {
     ctx.drawImage(this.sky, 0, 0);
-    drawSun(ctx, this.w, this.floor, 1 - this.left / TUNE.round);
+    drawSun(ctx, this.full, this.floor, 1 - this.left / TUNE.round);
     ctx.drawImage(this.ground, 0, 0);
+    ctx.save();
+    ctx.translate(this.pad, 0);
     for (const f of this.folders) drawFolder(ctx, f.kind, f.x, this.folderY, f.pulse, this.pile.some((p) => p.kind === f.kind), this.floor);
     for (const i of this.items) if (i.rest) drawItem(ctx, i.kind, i.x, i.y);
-    ctx.fillStyle = "rgba(30, 28, 36, 0.35)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
     ctx.fillRect(Math.round(this.x) - 20, this.floor - 1, 40, 3);
     const lift = drawOppy(ctx, this.x - WIDTH / 2, this.floor - HEIGHT + 1, { mood: this.mood, t: time, roll: this.roll, look: clamp(this.v / 120, -1, 1) });
     this.pile.forEach((p, i) => {
@@ -252,7 +255,7 @@ export class Game {
     for (const i of this.items) if (!i.rest) drawItem(ctx, i.kind, i.x, i.y, i.a);
     for (const i of this.flying) drawItem(ctx, i.kind, i.x, i.y);
     ctx.textAlign = "center";
-    ctx.font = "800 15px Rubik, system-ui, sans-serif";
+    ctx.font = "600 15px Rubik, system-ui, sans-serif";
     ctx.lineWidth = 4;
     ctx.lineJoin = "round";
     for (const n of this.notes) {
@@ -262,6 +265,6 @@ export class Game {
       ctx.fillStyle = n.color;
       ctx.fillText(n.text, n.x, n.y - (1 - n.life) * 18);
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 }

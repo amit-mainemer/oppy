@@ -1,168 +1,134 @@
-/* The page is Oppy's body: yellow shell, steel bezel, glass screen, and the roller at the bottom. */
+/* One window, no scrolling: the game on a screen, and how to get Oppy right below it. */
 :root {
-  --shell: #f7cd4a;
-  --shell-light: #ffe891;
-  --shell-dark: #e9b32c;
-  --seam: #8f5f1b;
-  --ink: #1e1c24;
-  --glass: #1e242d;
-  --glass-light: #2a313c;
-  --steel: #bfc5ce;
-  --steel-light: #e6e9ed;
-  --steel-dark: #646c78;
-  --eye: #d9f3ff;
-  --orange: #e8742a;
-  --wide: 70rem;
-  --gap: clamp(1.25rem, 4vw, 3rem);
+  --night: #070708;
+  --text: #f3f2ee;
+  --quiet: #a3a5ad;
+  --line: rgb(255 255 255 / 0.13);
+  --oppy: #f7cd4a;
+  --oppy-light: #ffe891;
+  --oppy-dark: #b9831f;
+  --deck: 88px; /* play.js reads this to place the ground. */
+  --edge: clamp(0.75rem, 2.5vmin, 1.5rem);
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--shell);
-  color: var(--ink);
-  font: 400 1.125rem/1.55 Rubik, system-ui, sans-serif;
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--night); }
+body { color: var(--text); font: 400 1rem/1.45 Rubik, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, a { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--oppy); outline-offset: 4px; border-radius: 8px; }
+h1, h2, h3 { font-weight: 500; }
+
+main {
+  height: 100dvh;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--edge) var(--edge) max(var(--edge), env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(0.9rem, 2.6vh, 1.6rem);
 }
-h1, h2, p, dl, dd, pre { margin: 0; }
-h1, h2 { font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
-h1 { font-size: clamp(2.4rem, 5.6vw, 4rem); }
-h2 { font-size: clamp(1.75rem, 3.6vw, 2.6rem); }
-a { color: inherit; text-underline-offset: 0.2em; }
-canvas { display: block; image-rendering: pixelated; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 
-button {
-  font: 600 1rem/1.2 Rubik, system-ui, sans-serif;
-  color: var(--ink);
-  background: var(--steel-light);
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  padding: 0.7em 1em;
-  box-shadow: inset 0 -4px 0 var(--steel);
-  cursor: pointer;
-}
-button:hover { background: #fff; }
-button:active { box-shadow: inset 0 3px 0 var(--steel); }
-button:disabled { opacity: 0.45; cursor: default; }
-
-.top, main > section, footer { padding-inline: max(var(--gap), calc((100% - var(--wide)) / 2)); }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
-.top nav { display: flex; gap: clamp(0.9rem, 3vw, 2rem); font-weight: 500; }
-.top nav a { text-decoration: none; padding-block: 0.4rem; }
-.top nav a:hover { text-decoration: underline; }
-.brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.4rem; text-decoration: none; }
-.brand canvas { width: 36px; height: 37px; image-rendering: auto; }
-
-.hero { padding-block: clamp(0.75rem, 2vw, 1.5rem) clamp(3rem, 7vw, 5rem); }
-.lead { text-wrap: pretty; max-width: 62rem; margin-top: 0.75rem; font-size: 1.25rem; }
-
-.machine {
-  margin-top: 1.5rem;
-  padding: clamp(8px, 1.6vw, 18px);
-  background: linear-gradient(var(--steel-light), var(--steel) 12%, #8f97a3 92%, var(--steel-dark));
-  border: 3px solid var(--ink);
-  border-radius: clamp(26px, 5vw, 56px);
-}
 .screen {
   position: relative;
-  aspect-ratio: 16 / 9;
+  container-type: size;
   overflow: hidden;
-  background: var(--glass);
-  border: 3px solid var(--ink);
-  border-radius: clamp(18px, 3.8vw, 42px);
-}
-.screen canvas { width: 100%; height: 100%; }
-.playing .screen canvas { touch-action: none; cursor: none; }
-.card {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(27rem, calc(100% - 2rem));
-  height: fit-content;
-  padding: 1.5rem;
-  color: #fff;
-  background: rgb(30 36 45 / 0.93);
-  border: 2px solid #5fb4e0;
-  border-radius: 20px;
-  text-align: center;
-}
-.card[hidden] { display: none; }
-.card h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
-.card p { margin-top: 0.6rem; font-size: 1.05rem; line-height: 1.45; }
-.card .how { color: var(--eye); font-size: 0.95rem; }
-.go { margin-top: 1.1rem; background: var(--shell); box-shadow: inset 0 -4px 0 var(--shell-dark); font-size: 1.15rem; padding: 0.8em 1.4em; }
-.go:hover { background: var(--shell-light); }
-.card :focus-visible, .stage :focus-visible { outline-color: #fff; }
-
-.panel { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem 2rem; padding: clamp(10px, 1.6vw, 18px) clamp(8px, 2vw, 24px) 4px; }
-.panel dl { display: flex; gap: clamp(1rem, 3vw, 2.25rem); }
-.panel dt { font-size: 0.9rem; line-height: 1.2; }
-.panel dd { font-weight: 800; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.lamps { display: flex; gap: 6px; padding: 8px; background: var(--glass-light); border-radius: 8px; }
-.lamps i { width: 14px; height: 14px; background: var(--steel-dark); }
-.lamps i.on { background: #7ff0ff; }
-.lamps.late i.on { background: #ff7a7a; }
-.knobs { display: flex; gap: 0.6rem; margin-left: auto; }
-
-/* The seam across Oppy's belly. */
-main > section + section, footer { border-top: 4px solid var(--seam); box-shadow: inset 0 4px 0 var(--shell-light); }
-
-.try { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: center; padding-block: clamp(3rem, 8vw, 6rem); }
-.try p { margin-top: 0.8rem; max-width: 32rem; }
-.phrases { display: grid; gap: 0.6rem; margin-top: 1.5rem; justify-items: start; }
-.phrases button { text-align: start; font-weight: 500; }
-.phrases button[aria-pressed="true"] { background: var(--ink); color: #fff; box-shadow: none; }
-.stage {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.5rem;
-  min-height: 25rem;
-  padding: 1.5rem 1rem;
-  background: linear-gradient(#3b5a72, #5f95b3 70%, #86b7cb);
-  border: 3px solid var(--ink);
-  border-radius: 32px;
-}
-.stage canvas { width: 216px; height: 234px; }
-.bubble { scroll-margin: 1.5rem; max-width: 21rem; padding: 0.8rem 1.1rem; background: rgb(30 36 45 / 0.94); color: #fff; border-radius: 16px; text-align: center; }
-.bubble p { margin: 0; }
-.choice { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.7rem; }
-.choice[hidden] { display: none; }
-
-.facts { padding-block: clamp(3rem, 7vw, 5rem); }
-.facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem var(--gap); margin-top: 2rem; }
-.facts dt { font-weight: 700; font-size: 1.3rem; line-height: 1.25; }
-.facts dd { margin-top: 0.35rem; max-width: 30rem; }
-
-.get { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: center; padding-block: clamp(3rem, 7vw, 5rem); }
-.get p { margin-top: 0.9rem; max-width: 32rem; }
-.build { display: grid; gap: 0.8rem; justify-items: start; min-width: 0; }
-.build pre { width: 100%; overflow-x: auto; padding: 1.25rem; background: var(--glass); color: var(--eye); border: 3px solid var(--ink); border-radius: 18px; font: 0.95rem/1.7 ui-monospace, Menlo, monospace; }
-
-footer { padding-block: 3rem 2.5rem; }
-footer p { max-width: 36rem; margin-top: 1rem; }
-/* Turns as you scroll. */
-.roller {
-  height: 76px;
-  border: 3px solid var(--ink);
   border-radius: 26px;
-  background:
-    linear-gradient(rgb(255 255 255 / 0.28), transparent 35%, rgb(0 0 0 / 0.35)),
-    repeating-linear-gradient(90deg, #24222b 0 7px, #4a4753 7px 35px);
-  background-position: 0 0, var(--turn, 0) 0;
+  box-shadow: 0 0 0 1px var(--line), 0 0 0 7px #131417, 0 0 0 8px var(--line), 0 30px 80px rgb(76 112 136 / 0.18);
+  margin: 8px;
 }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.playing #game { touch-action: none; cursor: none; }
+
+.words { position: absolute; inset: 7cqh 1.25rem auto; text-align: center; pointer-events: none; }
+.playing .words { visibility: hidden; }
+h1 { font-size: clamp(1.9rem, min(7.5cqw, 12cqh), 4.4rem); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.words p { max-width: 31rem; margin: 0.7rem auto 0; color: var(--quiet); text-wrap: balance; }
+.words #hint { margin-top: 0.1rem; color: var(--text); }
+/* A short screen has room for the title and the hint only. */
+@container (max-height: 410px) {
+  .words { top: 4cqh; }
+  #text { display: none; }
+}
+
+/* The score glows faintly in the sky, behind the action. */
+.score {
+  position: absolute;
+  inset: 5cqh 0 auto;
+  visibility: hidden;
+  pointer-events: none;
+  text-align: center;
+  font-weight: 500;
+  font-size: clamp(4rem, min(20cqw, 25cqh), 9rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(243 242 238 / 0.2);
+}
+.playing .score { visibility: visible; }
+
+.deck { position: absolute; inset: auto 0 0; height: var(--deck); display: grid; place-content: center; }
+
+/* Real keys: they go down when you press the ones on your keyboard. */
+.keys { display: flex; gap: 10px; }
+.key {
+  --top: #2b2c31;
+  --face: #1a1b1f;
+  --side: #0c0c0e;
+  width: 64px;
+  height: 52px;
+  display: grid;
+  place-content: center;
+  padding: 0;
+  color: var(--text);
+  background: linear-gradient(var(--top), var(--face) 55%);
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 6px 0 var(--side), 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 22px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 60ms, box-shadow 60ms;
+}
+.key:hover { --top: #383a40; }
+.key.main { --top: var(--oppy-light); --face: var(--oppy); --side: var(--oppy-dark); color: #1e1c24; }
+.key.main:hover { --top: #fff1b8; }
+.key:active, .key.down { transform: translateY(5px); box-shadow: 0 1px 0 var(--side), 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 2px 5px rgb(0 0 0 / 0.35); }
+.key svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+.install { display: grid; justify-items: center; text-align: center; }
+h2 { font-size: clamp(1.6rem, 4.6vh, 2.5rem); line-height: 1.1; letter-spacing: -0.03em; }
+.install p { color: var(--quiet); text-wrap: balance; }
+h2 + p { margin-top: 0.5rem; }
+.install p a { color: var(--text); text-underline-offset: 0.2em; }
+.ways { display: flex; gap: 12px; margin: 1.1rem 0 1.2rem; }
+.ways .key { grid-auto-flow: column; align-items: center; gap: 0.6rem; width: auto; min-width: 15.5rem; height: 60px; padding: 0 1.4rem; font-weight: 500; font-size: 1.1rem; text-decoration: none; white-space: nowrap; }
+.ways .main { font-weight: 600; }
+code { color: var(--quiet); font: 0.8rem/1.5 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.note { margin-top: 0.4rem; font-size: 0.875rem; }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 760px) {
-  .try, .get, .facts dl { grid-template-columns: 1fr; }
-  .stage { min-height: 23rem; }
+  :root { --deck: 80px; }
+  .screen { margin: 4px; border-radius: 20px; box-shadow: 0 0 0 1px var(--line), 0 0 0 4px #131417, 0 0 0 5px var(--line); }
+  .words p { font-size: 0.95rem; }
+  .ways { flex-direction: column; align-self: stretch; width: 100%; gap: 14px; margin: 0.9rem 0 1.1rem; }
+  .ways .key { height: 52px; }
+  h2 + p { font-size: 0.95rem; }
+  h2 { font-size: 1.6rem; }
+  code { display: none; } /* The button still copies it. */
+  .note { font-size: 0.8rem; }
 }
-@media (max-width: 620px) {
-  .screen { aspect-ratio: 3 / 4; }
-  .panel { justify-content: space-between; }
-  .lamps { display: none; }
-  .top nav a[href^="#"] { display: none; }
+/* A phone on its side: the screen on the left, how to get Oppy on the right. */
+@media (max-height: 520px) and (min-width: 560px) {
+  :root { --deck: 64px; }
+  main { max-width: none; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 16.5rem; }
+  code { display: none; }
+  .key { height: 42px; }
+  .install { align-content: center; }
+  h2 { font-size: 1.5rem; }
+  .ways { flex-direction: column; }
+  .ways .key { min-width: 0; height: 46px; font-size: 1rem; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .key { transition: none; } }

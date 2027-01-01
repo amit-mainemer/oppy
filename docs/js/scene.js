@@ -79,23 +79,26 @@ export function drawFolder(ctx, kind, x, y, pulse, wanted, floor) {
   ctx.fillText(k.label, x, y + 30);
 }
 
-// Sunsets on Mars are blue around the sun.
-const SKY = ["#1e242d", "#222b38", "#283646", "#304659", "#3b5a72", "#4a7592", "#5f95b3", "#86b7cb"];
+// Sunsets on Mars are blue around the sun. The top matches the page's night color.
+const SKY = ["#070708", "#08090b", "#0a0d10", "#0e1319", "#141c25", "#1c2833", "#273846", "#365063", "#4c7088", "#6c9cb4"];
 
 export function drawSky(ctx, w, floor) {
-  const band = floor / SKY.length;
-  SKY.forEach((c, i) => {
+  // Most of the window stays dark; the glow gathers near the ground.
+  const glow = Math.min(floor * 0.72, 250), band = glow / (SKY.length - 1);
+  ctx.fillStyle = SKY[0];
+  ctx.fillRect(0, 0, w, floor);
+  SKY.slice(1).forEach((c, i) => {
+    const y = Math.floor(floor - glow + i * band);
     ctx.fillStyle = c;
-    ctx.fillRect(0, Math.floor(i * band), w, Math.ceil(band) + 1);
-    if (!i) return;
-    for (let x = i % 2; x < w; x += 2) ctx.fillRect(x, Math.floor(i * band) - 1, 1, 1);
-    for (let x = i % 4; x < w; x += 4) ctx.fillRect(x, Math.floor(i * band) - 3, 1, 1);
+    ctx.fillRect(0, y, w, Math.ceil(band) + 1);
+    for (let x = i % 2; x < w; x += 2) ctx.fillRect(x, y - 1, 1, 1);
+    for (let x = i % 4; x < w; x += 4) ctx.fillRect(x, y - 3, 1, 1);
   });
-  ctx.fillStyle = "#d9f3ff";
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < w / 14; i++) {
     // A cheap hash scatters the stars the same way every time.
     const r = (k) => Math.abs(Math.sin(i * k + k) * 43758.5) % 1;
-    ctx.fillRect(Math.floor(r(12.99) * w), Math.floor(r(78.23) * floor * 0.45), 1, 1);
+    ctx.fillStyle = r(3.7) > 0.7 ? "#d9f3ff" : "#5b6570";
+    ctx.fillRect(Math.floor(r(12.99) * w), Math.floor(r(78.23) * floor * 0.6), 1, 1);
   }
 }
 
@@ -119,12 +122,12 @@ export function drawGround(ctx, w, h, floor) {
       ctx.fillRect(x, y, 1, h - y);
     }
   };
-  dune(floor - 22, 9, 0.013, "#6d5f66", 1);
-  dune(floor - 9, 6, 0.021, "#7c5a4b", 3);
-  ctx.fillStyle = "#9a6a48";
+  dune(floor - 22, 9, 0.013, "#33323e", 1);
+  dune(floor - 9, 6, 0.021, "#211e26", 3);
+  ctx.fillStyle = "#100f11";
   ctx.fillRect(0, floor - 2, w, h - floor + 2);
-  ctx.fillStyle = "#b98258";
+  ctx.fillStyle = "#8a5a3c";
   ctx.fillRect(0, floor - 2, w, 1);
-  ctx.fillStyle = "#7f5337";
-  for (let i = 0; i < w / 7; i++) ctx.fillRect((i * 53.7) % w, floor + 3 + ((i * 7.3) % (h - floor - 4)), 3, 1);
+  ctx.fillStyle = "#1b1819";
+  for (let i = 0; i < w / 7; i++) ctx.fillRect((i * 53.7) % w, floor + 4 + ((i * 7.3) % (h - floor - 4)), 3, 1);
 }

@@ -3,19 +3,8 @@ const CUES = {
   wake: [[520, 780, 0.08], [0, 0, 0.03], [880, 1320, 0.11]],
   reply: [[990, 1180, 0.07], [0, 0, 0.03], [780, 820, 0.06], [0, 0, 0.03], [1180, 1560, 0.13]],
   error: [[520, 440, 0.12], [0, 0, 0.03], [390, 240, 0.2]],
-  work: [[620, 700, 0.05], [0, 0, 0.03], [760, 700, 0.05]],
 };
-const KEY = "oppy-sound";
 let audio, wave;
-let on = read() !== "off";
-
-function read() { try { return localStorage.getItem(KEY); } catch { return null; } }
-
-export const soundOn = () => on;
-export function setSound(value) {
-  on = value;
-  try { localStorage.setItem(KEY, on ? "on" : "off"); } catch { /* private window */ }
-}
 
 export function play(cue, pitch = 1, volume = 0.12) { glide(CUES[cue], pitch, volume); }
 
@@ -23,7 +12,6 @@ export function play(cue, pitch = 1, volume = 0.12) { glide(CUES[cue], pitch, vo
 export function pop(height) { glide([[420 + height * 70, 560 + height * 90, 0.06]], 1, 0.09); }
 
 function glide(notes, pitch, volume) {
-  if (!on) return;
   audio ??= new AudioContext();
   // Odd harmonics give a soft, hollow robot tone.
   wave ??= audio.createPeriodicWave(new Float32Array(6), new Float32Array([0, 1, 0, 0.2, 0, 0.083]));

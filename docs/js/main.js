@@ -1,31 +1,21 @@
 import { drawOppy } from "./robot.js";
-import { setUpDemo } from "./demo.js";
 import { setUpGame } from "./play.js";
 
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const icon = Object.assign(document.createElement("canvas"), { width: 72, height: 74 });
+drawOppy(icon.getContext("2d"), 0, 4, { t: 1 });
+document.querySelector("link[rel=icon]").href = icon.toDataURL();
 
-for (const c of document.querySelectorAll("canvas[data-oppy]")) {
-  drawOppy(c.getContext("2d"), 0, 4, { t: 1 });
-  document.querySelector("link[rel=icon]").href = c.toDataURL();
-}
-
-setUpGame(calm);
-setUpDemo(calm);
-
-if (!calm) {
-  const turn = () => document.getElementById("roller").style.setProperty("--turn", `${Math.round(scrollY * 0.6)}px`);
-  addEventListener("scroll", turn, { passive: true });
-  turn();
-}
-
-const copy = document.getElementById("copy");
+const copy = document.getElementById("copy"), label = copy.textContent;
 copy.addEventListener("click", async () => {
+  const command = document.getElementById("brew");
   try {
-    await navigator.clipboard.writeText(document.getElementById("commands").textContent);
-    copy.textContent = "Copied";
+    await navigator.clipboard.writeText(command.textContent);
+    copy.textContent = "Copied, paste in Terminal";
   } catch {
-    getSelection().selectAllChildren(document.getElementById("commands"));
+    getSelection().selectAllChildren(command);
     copy.textContent = "Press ⌘C to copy";
   }
-  setTimeout(() => { copy.textContent = "Copy commands"; }, 2000);
+  setTimeout(() => { copy.textContent = label; }, 2500);
 });
+
+setUpGame(matchMedia("(prefers-reduced-motion: reduce)").matches);

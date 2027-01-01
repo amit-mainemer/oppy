@@ -23,7 +23,7 @@ For Apple silicon Macs with macOS 13 or later.
 
 ```bash
 brew tap amit-mainemer/oppy https://github.com/amit-mainemer/oppy
-brew install --cask oppy
+brew install --cask amit-mainemer/oppy/oppy
 ```
 
 Oppy isn't notarized by Apple, so macOS blocks him the first time. Open him once, then go to System Settings → Privacy & Security and click **Open Anyway**. After an update, macOS may ask for his permissions again.

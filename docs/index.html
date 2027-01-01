@@ -2,108 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oppy, a tiny robot that runs your Mac</title>
-  <meta name="description" content="Oppy is a free, open-source robot for macOS. Say what you want and he clicks, types and tidies for you. Play his tidying game.">
-  <meta name="theme-color" content="#f7cd4a">
-  <meta property="og:title" content="Oppy, a tiny robot that runs your Mac">
-  <meta property="og:description" content="Say what you want and he does it. Meanwhile, help him tidy up.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Oppy, a tiny robot for your Mac</title>
+  <meta name="description" content="Help Oppy tidy up before sunset. He's a free, open-source robot that does things on your Mac when you ask.">
+  <meta name="theme-color" content="#070708">
+  <meta property="og:title" content="Oppy, a tiny robot for your Mac">
+  <meta property="og:description" content="Help Oppy tidy up before sunset.">
   <meta property="og:url" content="https://amit-mainemer.github.io/oppy/">
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..600&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <header class="top">
-    <a class="brand" href="#play"><canvas data-oppy width="72" height="74" aria-hidden="true"></canvas>Oppy</a>
-    <nav aria-label="Main">
-      <a href="#try">What he does</a>
-      <a href="#get">Get Oppy</a>
-      <a href="https://github.com/amit-mainemer/oppy">GitHub</a>
-    </nav>
-  </header>
-
   <main>
-    <section class="hero" id="play">
-      <h1>A tiny robot that runs your Mac</h1>
-      <p class="lead">Tell Oppy what you want, and he clicks and types for you. Right now, he needs help with this desktop.</p>
-
-      <div class="machine">
-        <div class="screen" id="screen">
-          <canvas id="game" role="img" aria-label="Oppy on a messy desktop on Mars, carrying files to their folders"></canvas>
-          <div class="card" id="card">
-            <h2 id="card-title">Tidy up before the sun sets</h2>
-            <p id="card-text">Catch the files, then pass under their folder. A taller pile is worth more, but drive gently or it falls.</p>
-            <button class="go" id="start" type="button">Start tidying</button>
-            <p class="how" id="how"></p>
-          </div>
-          <p class="sr" id="live" aria-live="polite"></p>
-        </div>
-        <div class="panel">
-          <div class="lamps" id="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <dl>
-            <div><dt>Seconds left</dt><dd id="time">60</dd></div>
-            <div><dt>Score</dt><dd id="score">0</dd></div>
-            <div><dt>Your best</dt><dd id="best">0</dd></div>
-          </dl>
-          <div class="knobs">
-            <button type="button" id="pause" disabled>Pause</button>
-            <button type="button" id="sound" aria-pressed="true">Sound on</button>
-          </div>
+    <section class="screen" id="screen" aria-label="Tidying game">
+      <canvas id="game" role="img" aria-label="Oppy, a small yellow robot, carrying files to their folders on Mars"></canvas>
+      <div class="words">
+        <h1 id="title">Tidy up before sunset.</h1>
+        <p id="text">Help Oppy catch the files and carry them under their folders.</p>
+        <p id="hint">Press an arrow key to start.</p>
+      </div>
+      <p class="score" id="score" aria-hidden="true">0</p>
+      <div class="deck">
+        <div class="keys">
+          <button class="key" id="left" type="button" aria-label="Drive left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="key" id="right" type="button" aria-label="Drive right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
+      <p class="sr" id="live" aria-live="polite"></p>
     </section>
 
-    <section class="try" id="try">
-      <div class="ask">
-        <h2>Ask him something</h2>
-        <p>Pick a request to see how he answers. On your Mac you say it out loud, starting with “Hey Oppy”.</p>
-        <div class="phrases" id="phrases"></div>
+    <section class="install" aria-labelledby="install-title">
+      <h2 id="install-title">Bring Oppy to your Mac</h2>
+      <p>Ask out loud, and he clicks, types and finds things for you. Free and <a href="https://github.com/amit-mainemer/oppy">open source</a>.</p>
+      <div class="ways">
+        <a class="key main" href="https://github.com/amit-mainemer/oppy/releases/latest/download/Oppy.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Download for Mac</a>
+        <button class="key" id="copy" type="button">Copy Homebrew command</button>
       </div>
-      <div class="stage">
-        <canvas id="bot" width="72" height="78" role="img" aria-label="Oppy the robot"></canvas>
-        <div class="bubble" id="bubble" aria-live="polite">
-          <p id="says" dir="auto">Hi! Say “Hey Oppy”.</p>
-          <div class="choice" id="choice" hidden>
-            <button type="button" id="allow">Allow</button>
-            <button type="button" id="deny">Don't allow</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="facts">
-      <h2>Good to know</h2>
-      <dl>
-        <div><dt>He can work for free</dt><dd>Run Gemma 4 on your own Mac, or use the free plans of OpenRouter and Gemini. Any OpenAI-compatible service works too.</dd></div>
-        <div><dt>He asks before anything risky</dt><dd>Deleting, force-pushing or using sudo waits for your yes.</dd></div>
-        <div><dt>His name is heard on your Mac</dt><dd>Listening for “Hey Oppy” never leaves the computer. Your speech can stay there too.</dd></div>
-        <div><dt>He looks only when he needs to</dt><dd>No constant screen recording. He takes a screenshot when a request calls for one, and you can turn that off.</dd></div>
-      </dl>
-    </section>
-
-    <section class="get" id="get">
-      <div>
-        <h2>Bring Oppy home</h2>
-        <p>There's no ready-made download yet, so you build him yourself. You need an Apple silicon Mac with macOS 13 or later and Apple's command line tools.</p>
-        <p>He walks you through choosing a model and allowing access the first time he opens.</p>
-      </div>
-      <div class="build">
-        <pre id="commands"><code>git clone https://github.com/amit-mainemer/oppy.git
-cd oppy
-make run</code></pre>
-        <button type="button" id="copy">Copy commands</button>
-      </div>
+      <code id="brew">brew tap amit-mainemer/oppy https://github.com/amit-mainemer/oppy &amp;&amp; brew install --cask amit-mainemer/oppy/oppy</code>
+      <p class="note">Apple silicon, macOS 13 or later. The first time, macOS blocks him: click Open Anyway in System Settings, under Privacy &amp; Security.</p>
     </section>
   </main>
-
-  <footer>
-    <div class="roller" id="roller" aria-hidden="true"></div>
-    <p>Named after Opportunity, the Mars rover her team called Oppy. She was built for 90 days and worked for almost 15 years.</p>
-    <p><a href="https://github.com/amit-mainemer/oppy">Source code</a>, free under the MIT license</p>
-  </footer>
 </body>
 </html>
