@@ -18,6 +18,7 @@ Oppy is a native macOS menu-bar app: a floating pixel robot that listens (STT), 
 - `make app` — build `dist/Oppy.app` (lite)
 - `make full` — bundle whisper.cpp + model (needs `cmake`)
 - `make run` — build and open
+- `make site` — serve the website (`docs/`, plain HTML/CSS/JS, no build step) at localhost:8123
 
 ## Rules
 Follow [CODE_CONVENTIONS.md](CODE_CONVENTIONS.md): 300-line cap per file, constants in `K`, shared types in `Types.swift`, short comments, Conventional Commits, no co-author trailers.

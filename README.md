@@ -1,5 +1,7 @@
 # Oppy
 
+**[Meet Oppy and play his tidying game](https://amit-mainemer.github.io/oppy/)**
+
 A tiny open-source AI agent that lives at the top center of your screen. Talk to it, and it opens apps, types, browses, runs commands and clicks around, then answers in one short line on screen.
 
 - **Bring your own models.** Speech-to-text and LLM are any OpenAI-compatible endpoint: LiteLLM, Ollama, LM Studio, OpenAI, OpenRouter, speaches, Groq…

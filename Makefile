@@ -1,4 +1,4 @@
-.PHONY: build test app full run clean
+.PHONY: build test app full run site clean
 
 build:
 	swift build
@@ -17,6 +17,10 @@ full:
 run:
 	SIGN_ID="$${SIGN_ID:-$$(security find-identity -v -p codesigning | awk '/Apple Development|Oppy/ {print $$2; exit}')}" scripts/build-app.sh lite
 	open dist/Oppy.app
+
+# The website and its game; GitHub Pages serves the same folder.
+site:
+	python3 -m http.server 8123 --directory docs
 
 clean:
 	rm -rf .build dist
