@@ -97,6 +97,12 @@ struct ServicePreset: Identifiable, Equatable {
     var id: String { name }
 }
 
+struct FreeModel {
+    let title: String
+    let service: String
+    let model: String
+}
+
 struct ToolResult {
     var text: String
     var image: JSON? = nil

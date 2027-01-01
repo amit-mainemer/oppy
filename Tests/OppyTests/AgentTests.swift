@@ -162,6 +162,17 @@ final class AgentTests: XCTestCase {
         XCTAssertFalse(list.text.contains("http"))
     }
 
+    func testReturnsProviderExtrasWithToolCalls() async throws {
+        var first = call("wait", ["seconds": 0])
+        var calls = first["tool_calls"] as! [JSON]
+        calls[0]["extra_content"] = ["google": ["thought_signature": "sig"]]
+        first["tool_calls"] = calls
+        FakeLLM.replies = [first, ["content": "ok"]]
+        _ = try await Agent(memory: MemoryStore(root: dir.appendingPathComponent("m"))).run("wait", ui: FakeUI())
+        let sent = String(decoding: try JSONSerialization.data(withJSONObject: FakeLLM.requests[1]), as: UTF8.self)
+        XCTAssertTrue(sent.contains("thought_signature"), "Gemini rejects tool calls sent back without it")
+    }
+
     func testDeniedOverwriteKeepsFile() async throws {
         let file = dir.appendingPathComponent("keep.txt")
         try Files.write("original", to: file)

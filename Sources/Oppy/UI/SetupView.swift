@@ -88,7 +88,7 @@ struct SetupView: View {
                 Text("“Hey Oppy, what does this page say?”")
             }
             Section("What you need") {
-                Label("An API key, or a model running on this Mac", systemImage: "key")
+                Label("A free model, or your own API key", systemImage: "key")
                 Label("A few macOS permissions", systemImage: "lock.shield")
             }
         }

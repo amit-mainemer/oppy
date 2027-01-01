@@ -81,6 +81,13 @@ final class AppSettings: ObservableObject {
         llmKey = Keychain.get("\(K.Keys.llmKey)@\(name)")
     }
 
+    func useFree(_ option: FreeModel) {
+        selectLLM(option.service)
+        llmModel = option.model
+    }
+
+    func isUsing(_ option: FreeModel) -> Bool { llmPreset == option.service && llmModel == option.model }
+
     func selectSTT(_ name: String) {
         guard name != sttPreset else { return }
         Keychain.set(sttKey, for: "\(K.Keys.sttKey)@\(sttPreset)")

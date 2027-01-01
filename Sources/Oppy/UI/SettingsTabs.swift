@@ -77,12 +77,15 @@ struct ModelTab: View {
 
     var body: some View {
         Form {
+            FreeModels(settings: settings)
             Section {
                 PresetPicker(presets: K.Presets.llm, selection: settings.llmPreset) { settings.selectLLM($0) }
                 TextField("Base URL", text: $settings.llmBaseURL)
                 TextField("Model", text: $settings.llmModel)
                 KeyField(url: settings.llmBaseURL, key: $settings.llmKey)
                 TestRow(label: "Test connection") { try await LLMClient.current.ping() }
+            } header: {
+                Text("Model service")
             } footer: {
                 Text("Any OpenAI-compatible service. The model must support images and tools. Keys are kept in your Keychain.")
             }

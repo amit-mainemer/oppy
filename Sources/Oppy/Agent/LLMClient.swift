@@ -30,7 +30,10 @@ struct LLMClient {
     private struct HTTPError: LocalizedError {
         let code: Int
         let message: String
-        var errorDescription: String? { "LLM \(code): \(message.clipped(140))" }
+        var errorDescription: String? {
+            code == 429 ? "The AI service's limit is reached. Try later, or pick another model in Settings. (\(message.clipped(80)))"
+                : "LLM \(code): \(message.clipped(140))"
+        }
     }
 
     private func send(_ messages: [JSON], tools: [JSON]?, noReasoning: Bool) async throws -> JSON {
@@ -71,7 +74,9 @@ struct LLMClient {
     }
 
     private static func errorText(_ data: Data) -> String {
-        if let json = try? JSONSerialization.jsonObject(with: data) as? JSON,
+        let parsed = try? JSONSerialization.jsonObject(with: data)
+        // Gemini wraps its errors in a list.
+        if let json = parsed as? JSON ?? (parsed as? [JSON])?.first,
            let err = json["error"] as? JSON, let msg = err["message"] as? String { return msg }
         return String(decoding: data, as: UTF8.self)
     }

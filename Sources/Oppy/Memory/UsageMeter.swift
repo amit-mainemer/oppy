@@ -35,7 +35,7 @@ final class UsageMeter: ObservableObject {
         d.tokens += input + output
         if let p = K.Prices.perMillion[model.components(separatedBy: "/").last ?? model], !local {
             d.dollars += (Double(max(0, input - cached)) * p.input + Double(cached) * p.cached + Double(output) * p.output) / 1_000_000
-        } else if !local {
+        } else if !local, !model.hasSuffix(":free") {
             d.unpriced += 1
         }
         today = d

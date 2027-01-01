@@ -168,6 +168,29 @@ enum K {
         ]
     }
 
+    /// Free choices. All of them accept tools and images.
+    enum Free {
+        static let local = FreeModel(title: "Gemma 4 on this Mac", service: "Ollama (local)", model: Local.name)
+        static let openRouter = FreeModel(title: "Gemma 4 on OpenRouter", service: "OpenRouter", model: "google/gemma-4-31b-it:free")
+        static let gemini = FreeModel(title: "Gemini Flash-Lite", service: "Google Gemini", model: "gemini-3.5-flash-lite")
+    }
+
+    enum Local {
+        typealias Choice = (model: String, size: String, context: Int)
+        static let url = "http://localhost:11434"
+        static let appIDs = ["com.electron.ollama", "com.ollama.ollama"]
+        static let downloadPage = "https://ollama.com/download/mac"
+        /// Our copy of the model, with a longer context.
+        static let name = "oppy-gemma4"
+        static let large: Choice = ("gemma4:12b-it-q4_K_M", "8 GB", 32_768)
+        static let small: Choice = ("gemma4:e4b-it-q4_K_M", "6.6 GB", 16_384)
+        static let largeMemoryGB = 24
+        static let minMemoryGB = 16
+        static let checkTimeout = 2.0
+        static let downloadTimeout = 600.0
+        static let recheck: UInt64 = 3_000_000_000
+    }
+
     enum Presets {
         static let custom = "Custom"
         static let openAIKeys = "https://platform.openai.com/api-keys"
@@ -178,8 +201,10 @@ enum K {
                           keyPage: "https://platform.claude.com/settings/keys"),
             ServicePreset(name: "OpenRouter", url: "https://openrouter.ai/api/v1", model: "openai/gpt-4o",
                           keyPage: "https://openrouter.ai/keys"),
+            ServicePreset(name: "Google Gemini", url: "https://generativelanguage.googleapis.com/v1beta/openai",
+                          model: "gemini-3.5-flash-lite", keyPage: "https://aistudio.google.com/apikey"),
             ServicePreset(name: "LiteLLM", url: "http://localhost:4000/v1", model: "gpt-4o"),
-            ServicePreset(name: "Ollama (local)", url: "http://localhost:11434/v1", model: "qwen3-vl"),
+            ServicePreset(name: "Ollama (local)", url: "http://localhost:11434/v1", model: Local.name),
             ServicePreset(name: "LM Studio (local)", url: "http://localhost:1234/v1", model: ""),
         ]
         static let stt = [

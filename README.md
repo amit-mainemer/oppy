@@ -70,7 +70,17 @@ The first launch opens a guided setup. Everything is also in Settings.
 | Ollama | `http://localhost:11434/v1` |
 | LM Studio | `http://localhost:1234/v1` |
 | OpenAI | `https://api.openai.com/v1` |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` |
 | OpenRouter | `https://openrouter.ai/api/v1` |
+
+### Free models
+
+Settings → Model → **Use a free model**:
+
+- **Gemma 4 on this Mac:** private, no limits, no key. Install [Ollama](https://ollama.com/download/mac), then click Download (6.6 to 8 GB, chosen by your Mac's memory).
+- **OpenRouter or Google Gemini:** free key, daily limits. Google may use free-tier requests to improve its products.
+
+One request usually takes several AI calls. Free models can be slower and make more mistakes.
 
 ## Build from source
 
