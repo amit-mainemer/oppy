@@ -1,11 +1,11 @@
 # AGENTS.md
 
-WallE is a native macOS menu-bar app: a floating pixel robot that listens (STT), then runs an LLM tool loop to control the Mac. Replies are one short line in a speech bubble; it never speaks, only chirps (`UI/RobotSounds.swift`).
+Oppy is a native macOS menu-bar app: a floating pixel robot that listens (STT), then runs an LLM tool loop to control the Mac. Replies are one short line in a speech bubble; it never speaks, only chirps (`UI/RobotSounds.swift`).
 
-## Layout (`Sources/WallE/`)
+## Layout (`Sources/Oppy/`)
 - `Shared/` constants (`K`) and shared types
 - `Config/` settings (UserDefaults + Keychain), permissions
-- `Input/` global hotkeys, shared mic stream, "Wall-E" wake word (on-device only), recorder with silence auto-stop, WAV encoding
+- `Input/` global hotkeys, shared mic stream, "Hey Oppy" wake word (on-device only), recorder with silence auto-stop, WAV encoding
 - `Speech/` transcription: local whisper.cpp server or OpenAI-compatible endpoint
 - `Agent/` LLM client, prompt, tool schemas, tool runner, risk checks
 - `Memory/` daily conversation, lasting facts, summarizing, secret filter
@@ -15,7 +15,7 @@ WallE is a native macOS menu-bar app: a floating pixel robot that listens (STT),
 ## Commands
 - `swift build` — compile
 - `make test` — unit tests; set `SNAPSHOT_DIR` to also write PNGs of the windows
-- `make app` — build `dist/WallE.app` (lite)
+- `make app` — build `dist/Oppy.app` (lite)
 - `make full` — bundle whisper.cpp + model (needs `cmake`)
 - `make run` — build and open
 

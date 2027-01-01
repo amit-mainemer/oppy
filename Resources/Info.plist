@@ -2,10 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>WallE</string>
-    <key>CFBundleDisplayName</key><string>WallE</string>
+    <key>CFBundleName</key><string>Oppy</string>
+    <key>CFBundleDisplayName</key><string>Oppy</string>
     <key>CFBundleIdentifier</key><string>io.github.walle.WallE</string>
-    <key>CFBundleExecutable</key><string>WallE</string>
+    <key>CFBundleExecutable</key><string>Oppy</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>__VERSION__</string>
@@ -13,8 +13,8 @@
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
-    <key>NSMicrophoneUsageDescription</key><string>WallE listens to your voice commands.</string>
-    <key>NSSpeechRecognitionUsageDescription</key><string>WallE listens for its name, on this Mac only.</string>
-    <key>NSAppleEventsUsageDescription</key><string>WallE controls apps to carry out your commands.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Oppy listens to your voice commands.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Oppy listens for its name, on this Mac only.</string>
+    <key>NSAppleEventsUsageDescription</key><string>Oppy controls apps to carry out your commands.</string>
 </dict>
 </plist>

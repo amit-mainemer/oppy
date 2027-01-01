@@ -1,4 +1,4 @@
-# WallE
+# Oppy
 
 A tiny open-source AI agent that lives at the top center of your screen. Talk to it, and it opens apps, types, browses, runs commands and clicks around, then answers in one short line on screen.
 
@@ -6,7 +6,7 @@ A tiny open-source AI agent that lives at the top center of your screen. Talk to
 - **Fully local option.** The *full* build bundles whisper.cpp + a model, so speech never leaves your Mac.
 - **Sees your screen.** Takes a screenshot only when a request needs it, so it can click what it sees.
 - **Safe by default.** Risky actions (`rm`, `sudo`, `kill`, force-push, deleting via AppleScript…) ask first.
-- **Hands-free.** Say "Wall-E" and keep talking. The name is detected on your Mac, never in the cloud.
+- **Hands-free.** Say "Hey Oppy" and keep talking. The name is detected on your Mac, never in the cloud.
 - **Finds anything.** Searches your whole Mac through Spotlight.
 - **Remembers.** Today's conversation and your lasting preferences survive restarts.
 - **Quiet.** It never talks back: short replies in a speech bubble, plus small robot chirps you can turn off.
@@ -17,8 +17,8 @@ Grab a zip from [Releases](../../releases):
 
 | Build | What's inside |
 |---|---|
-| `WallE-full.zip` | App + bundled whisper.cpp + `base.en` model. Works offline for speech. |
-| `WallE-lite.zip` | App only. Use an STT endpoint, or `brew install whisper-cpp`. |
+| `Oppy-full.zip` | App + bundled whisper.cpp + `base.en` model. Works offline for speech. |
+| `Oppy-lite.zip` | App only. Use an STT endpoint, or `brew install whisper-cpp`. |
 
 Unzip, move to `/Applications`, then right-click → **Open** the first time (ad-hoc signed).
 
@@ -26,8 +26,8 @@ Unzip, move to `/Applications`, then right-click → **Open** the first time (ad
 
 | Action | How |
 |---|---|
-| Talk hands-free | "Wall-E, open my project in VS Code" |
-| Keep talking | After a reply he keeps listening, no wake word needed. Say "Bye Wall-E" or press Stop to end. |
+| Talk hands-free | "Hey Oppy, open my project in VS Code" |
+| Keep talking | After a reply he keeps listening, no wake word needed. Say "Bye Oppy" or press Stop to end. |
 | Talk | `⌥ Space` or click the robot. Stops when you go quiet. |
 | Type a command | `⇧⌥ Space` or right-click → Type a command |
 | Stop | The Stop button in the bubble, `Esc`, or click the robot while it works |
@@ -47,7 +47,7 @@ Examples: *"open Safari and go to github"*, *"how much disk space do I have"*, *
 
 ## Memory
 
-Stored in `~/Library/Application Support/WallE/memory`. View, edit or clear it in Settings → Memory.
+Stored in `~/Library/Application Support/Oppy/memory`. View, edit or clear it in Settings → Memory.
 
 - **Today:** what you asked and what was done. Long days are summarized, and days are deleted after a week.
 - **Lasting:** preferences and facts you state. Say "remember…" or "forget…".
@@ -77,12 +77,12 @@ The first launch opens a guided setup. Everything is also in Settings.
 Requires macOS 13+ and Xcode command line tools (Swift 5.9+).
 
 ```bash
-make run        # lite build, opens dist/WallE.app
+make run        # lite build, opens dist/Oppy.app
 make test       # unit tests
 make full       # bundles whisper.cpp + model (brew install cmake)
 ```
 
-`make run` signs with your Apple Development certificate if you have one, so macOS permissions survive rebuilds. Builds from `make app` are ad-hoc signed and lose them. If a permission looks on but WallE doesn't see it, use Settings → Permissions → **Reset and ask again**.
+`make run` signs with your Apple Development certificate if you have one, so macOS permissions survive rebuilds. Builds from `make app` are ad-hoc signed and lose them. If a permission looks on but Oppy doesn't see it, use Settings → Permissions → **Reset and ask again**.
 
 Options: `VERSION=1.0.0`, `WHISPER_MODEL=ggml-small.en-q5_1.bin`, `WHISPER_REF=v1.7.6`, `ARCH_FLAGS="--arch arm64 --arch x86_64"`.
 

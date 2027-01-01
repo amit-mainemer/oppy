@@ -6,13 +6,13 @@
 
 ## Shared code
 - Magic numbers, keys, URLs and defaults live in `Shared/Constants.swift` (`K.*`).
-- Cross-module types (`Mood`, `ToolResult`, `WallEError`, presets) live in `Shared/Types.swift`.
+- Cross-module types (`Mood`, `ToolResult`, `OppyError`, presets) live in `Shared/Types.swift`.
 - Reuse these; don't redeclare literals or ad-hoc enums.
 
 ## Style
 - Comments are short and only explain *why*. No long doc blocks.
 - Prefer `enum` namespaces for stateless helpers, `@MainActor final class` for stateful UI/agent objects.
-- Throw `WallEError("short message")`; messages are shown to users, keep them brief.
+- Throw `OppyError("short message")`; messages are shown to users, keep them brief.
 
 ## Commits
 Conventional Commits, short and explanatory:

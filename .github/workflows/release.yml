@@ -25,10 +25,10 @@ jobs:
         run: scripts/build-app.sh ${{ matrix.variant }}
       - uses: actions/upload-artifact@v4
         with:
-          name: WallE-${{ matrix.variant }}
-          path: dist/WallE-${{ matrix.variant }}.zip
+          name: Oppy-${{ matrix.variant }}
+          path: dist/Oppy-${{ matrix.variant }}.zip
       - name: Attach to release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/WallE-${{ matrix.variant }}.zip
+          files: dist/Oppy-${{ matrix.variant }}.zip

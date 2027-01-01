@@ -2,14 +2,14 @@
 import PackageDescription
 
 let package = Package(
-    name: "WallE",
+    name: "Oppy",
     platforms: [.macOS(.v13)],
     targets: [
         .executableTarget(
-            name: "WallE",
-            path: "Sources/WallE",
+            name: "Oppy",
+            path: "Sources/Oppy",
             linkerSettings: [.linkedFramework("Carbon")]
         ),
-        .testTarget(name: "WallETests", dependencies: ["WallE"], path: "Tests/WallETests"),
+        .testTarget(name: "OppyTests", dependencies: ["Oppy"], path: "Tests/OppyTests"),
     ]
 )

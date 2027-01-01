@@ -6,16 +6,16 @@ VARIANT="${1:-lite}"
 VERSION="${VERSION:-0.1.0}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
-APP="$DIST/WallE.app"
+APP="$DIST/Oppy.app"
 ARCH_FLAGS="${ARCH_FLAGS:---arch arm64}"
 
 cd "$ROOT"
 swift build -c release $ARCH_FLAGS
-BIN="$(swift build -c release $ARCH_FLAGS --show-bin-path)/WallE"
+BIN="$(swift build -c release $ARCH_FLAGS --show-bin-path)/Oppy"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/WallE"
+cp "$BIN" "$APP/Contents/MacOS/Oppy"
 sed "s/__VERSION__/$VERSION/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 
 ICONSET="$DIST/AppIcon.iconset"
@@ -37,7 +37,7 @@ fi
 
 # A stable identity keeps macOS permissions across rebuilds; "-" is ad-hoc.
 codesign --force --deep --sign "${SIGN_ID:--}" "$APP"
-ZIP="$DIST/WallE-$VARIANT.zip"
+ZIP="$DIST/Oppy-$VARIANT.zip"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 echo "Built $APP ($VARIANT) → $ZIP"
