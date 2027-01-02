@@ -1,7 +1,7 @@
 cask "oppy" do
   # The release workflow updates these two lines.
-  version "0.1.0"
-  sha256 "844a7eb9e7f5e27740e147df3657c79062e9e1dc4d8b577f06da45de44a47ebe"
+  version "0.1.1"
+  sha256 "a113ddb96ade2d3a7317a70766f69d1da6d25fe1d48c3e63219f5c530f8a41d3"
 
   url "https://github.com/amit-mainemer/oppy/releases/download/v#{version}/Oppy.dmg"
   name "Oppy"
